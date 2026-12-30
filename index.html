@@ -1,0 +1,2983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FitWeek" />
+  <meta name="theme-color" content="#0b0c10" id="themeColorMeta" />
+  <title>FitWeek</title>
+
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --surface: #15171f;
+      --surface-2: #1e212d;
+      --surface-3: #282c3b;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f4f5f8;
+      --text-muted: #9aa0b4;
+      --accent: #6c8cff;
+      --accent-soft: rgba(108, 140, 255, 0.16);
+      --accent-text: #ffffff;
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --glass: rgba(17, 19, 27, 0.82);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.light {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-2: #eef1f7;
+      --surface-3: #e2e7f0;
+      --border: rgba(15, 23, 42, 0.09);
+      --text: #111420;
+      --text-muted: #5d6478;
+      --accent: #3b63f6;
+      --accent-soft: rgba(59, 99, 246, 0.12);
+      --accent-text: #ffffff;
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --glass: rgba(243, 245, 249, 0.86);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+      min-height: 100%;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: calc(var(--safe-top) + 12px) 16px 12px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #9b6cff);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(108, 140, 255, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .save-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .save-pill:active {
+      transform: scale(0.96);
+    }
+
+    .save-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      flex-shrink: 0;
+    }
+
+    .save-pill.saving .save-dot {
+      background: #fbbf24;
+      animation: pulse 0.9s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 17px;
+      padding: 0;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 16px calc(92px + var(--safe-bottom));
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-success {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+    }
+
+    .btn-sm {
+      padding: 8px 11px;
+      font-size: 12.5px;
+      border-radius: 10px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Cards & Helpers */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 18px 0 12px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Week Strip */
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .day-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .day-pill .day-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .day-pill .day-num {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .day-pill .day-dots {
+      display: flex;
+      gap: 3px;
+      height: 6px;
+      align-items: center;
+    }
+
+    .dot-planned {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .dot-worn {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .day-pill.today {
+      border-color: var(--accent);
+    }
+
+    .day-pill.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(108, 140, 255, 0.35);
+    }
+
+    .day-pill.selected .day-label {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .day-pill.selected .dot-planned {
+      background: #fff;
+    }
+
+    /* Day Hero Card */
+    .day-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .day-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .day-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .worn-toggle {
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .worn-toggle.worn {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .fit-hero-img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 14px;
+      display: block;
+      margin-bottom: 12px;
+      cursor: zoom-in;
+      background: var(--surface-2);
+    }
+
+    .collage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .collage-grid.single {
+      grid-template-columns: 1fr;
+    }
+
+    .collage-grid img {
+      width: 100%;
+      height: 135px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+      background: var(--surface-2);
+    }
+
+    .collage-grid.single img {
+      height: 210px;
+    }
+
+    /* Tags */
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tag.neutral {
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    /* Linked Pieces Strip */
+    .linked-pieces-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 0 8px;
+      scrollbar-width: none;
+    }
+
+    .linked-pieces-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mini-piece-card {
+      flex: 0 0 92px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .mini-piece-thumb {
+      width: 92px;
+      height: 82px;
+      object-fit: cover;
+      display: block;
+      background: var(--surface-3);
+    }
+
+    .mini-piece-placeholder {
+      width: 92px;
+      height: 82px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      background: var(--surface-3);
+    }
+
+    .mini-piece-info {
+      padding: 6px;
+    }
+
+    .mini-piece-name {
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-piece-cat {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Slot list */
+    .slots-list {
+      display: grid;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .slot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 8px 11px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      font-size: 13.5px;
+    }
+
+    .slot-key {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      flex-shrink: 0;
+    }
+
+    .slot-val {
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .notes-box {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .action-row .btn {
+      flex: 1 1 auto;
+    }
+
+    /* Week Overview List */
+    .week-overview {
+      display: grid;
+      gap: 8px;
+    }
+
+    .overview-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .overview-item.selected {
+      border-color: var(--accent);
+    }
+
+    .overview-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface-2);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .overview-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .overview-day {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .overview-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Search & Filter Chips */
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .chips-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Saved Fits Grid */
+    .fits-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .fit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .fit-card-media {
+      position: relative;
+      background: var(--surface-2);
+    }
+
+    .fit-card-media > img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .fit-card-body {
+      padding: 14px;
+    }
+
+    .fit-card-title {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    /* Saved Pieces Grid */
+    .pieces-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .piece-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+    }
+
+    .piece-media {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .piece-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .piece-media .placeholder-emoji {
+      font-size: 42px;
+    }
+
+    .piece-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .piece-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .piece-name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .piece-notes {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .piece-usage {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: auto;
+    }
+
+    .piece-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .piece-actions .btn {
+      flex: 1;
+      padding: 7px 6px;
+      font-size: 11.5px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .empty-state .emoji {
+      font-size: 38px;
+      margin-bottom: 8px;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .empty-state p {
+      margin: 0 0 14px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 90dvh;
+      background: var(--surface);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 12px 18px calc(14px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+
+    .modal-footer .btn {
+      flex: 1;
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      color: var(--text);
+      font-size: 16px; /* Prevents iOS zoom on focus */
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    /* Photo Uploader */
+    .photo-upload-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--surface-2);
+      text-align: center;
+    }
+
+    .photo-preview-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .photo-preview-wrap img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .photo-controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Tag Selector */
+    .tag-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tag-option {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tag-option.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Piece Picker Grid inside Fit/Day Modal */
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .picker-item {
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      text-align: left;
+      padding: 0;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .picker-item.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .picker-item .check-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: none;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .picker-item.selected .check-badge {
+      display: grid;
+    }
+
+    .picker-thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      background: var(--surface-3);
+    }
+
+    .picker-emoji {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      background: var(--surface-3);
+    }
+
+    .picker-label {
+      padding: 5px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Checklist rows in Assign / Add-to-Fit modals */
+    .check-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .check-row.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .check-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .check-row-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--surface-3);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 85dvh;
+      border-radius: 14px;
+      object-fit: contain;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #11131c;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    details.custom-slots-details {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+    }
+
+    details.custom-slots-details summary {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🧥</div>
+      <h1>FitWeek</h1>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="save-pill" id="manualSaveBtn" title="Save all data to device">
+        <span class="save-dot"></span>
+        <span id="saveStatusText">Saved</span>
+      </button>
+      <button type="button" class="icon-btn" id="settingsBtn" aria-label="Settings and Backup">⚙️</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: THIS WEEK -->
+    <section id="tab-week" class="tab-view active">
+      <div class="week-strip" id="weekStrip"></div>
+      <div id="dayDetailContainer"></div>
+
+      <div class="section-header">
+        <h2>Week at a Glance</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="clearWeekWornBtn">Reset Worn</button>
+      </div>
+      <div class="week-overview" id="weekOverview"></div>
+    </section>
+
+    <!-- TAB 2: SAVED FITS -->
+    <section id="tab-fits" class="tab-view">
+      <div class="toolbar">
+        <input type="search" class="search-input" id="fitSearch" placeholder="Search fits or pieces..." />
+        <button type="button" class="btn btn-secondary" id="surpriseFitBtn" title="Pick a random fit">🎲</button>
+        <button type="button" class="btn btn-primary" id="newFitBtn">+ Fit</button>
+      </div>
+      <div class="chips-scroll" id="fitTagFilters"></div>
+      <div class="fits-list" id="fitsList"></div>
+    </section>
+
+    <!-- TAB 3: SAVED PIECES -->
+    <section id="tab-pieces" class="tab-view">
+      <div class="toolbar">
+        <input type="search" class="search-input" id="pieceSearch" placeholder="Search your wardrobe..." />
+        <button type="button" class="btn btn-primary" id="newPieceBtn">+ Piece</button>
+      </div>
+      <div class="chips-scroll" id="pieceCategoryFilters"></div>
+      <div class="pieces-grid" id="piecesGrid"></div>
+    </section>
+  </main>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button type="button" class="nav-btn active" data-tab="week">
+      <span class="nav-icon">📅</span>
+      <span>This Week</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="fits">
+      <span class="nav-icon">✨</span>
+      <span>Saved Fits</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="pieces">
+      <span class="nav-icon">👕</span>
+      <span>Saved Pieces</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: CREATE / EDIT PIECE -->
+  <div class="modal-backdrop" id="pieceModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="pieceModalTitle">Add Clothing Piece</h3>
+        <button type="button" class="icon-btn" data-close="pieceModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Photo of Piece</label>
+          <div class="photo-upload-box">
+            <div class="photo-preview-wrap" id="piecePhotoPreviewWrap" style="display:none;">
+              <img id="piecePhotoPreview" alt="Piece preview" />
+            </div>
+            <input type="file" id="piecePhotoInput" accept="image/*" style="display:none;" />
+            <div class="photo-controls">
+              <button type="button" class="btn btn-secondary btn-sm" id="piecePhotoUploadBtn">📷 Choose / Take Photo</button>
+              <button type="button" class="btn btn-danger btn-sm" id="piecePhotoRemoveBtn" style="display:none;">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pieceNameInput">Piece Name</label>
+          <input type="text" class="input" id="pieceNameInput" placeholder="e.g. Black Boxy Hoodie" />
+        </div>
+
+        <div class="field">
+          <label for="pieceCategoryInput">Category</label>
+          <select class="select" id="pieceCategoryInput">
+            <option value="Top">Top</option>
+            <option value="Bottom">Bottom</option>
+            <option value="Shoes">Shoes</option>
+            <option value="Layers">Layers</option>
+            <option value="Accessories">Accessories</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="pieceNotesInput">Colour / Brand / Notes</label>
+          <textarea class="textarea" id="pieceNotesInput" placeholder="e.g. Heavyweight, fits slightly oversized"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="pieceModal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="savePieceBtn">Save Piece</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE / EDIT FIT (Also used for Day Editing) -->
+  <div class="modal-backdrop" id="fitModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="fitModalTitle">New Saved Fit</h3>
+        <button type="button" class="icon-btn" data-close="fitModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="dayQuickLoadWrap" style="display:none;">
+          <div class="field">
+            <label for="dayQuickLoadSelect">Quick-Load from a Saved Fit</label>
+            <select class="select" id="dayQuickLoadSelect"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Fit Photo (Optional — or auto-collage from pieces)</label>
+          <div class="photo-upload-box">
+            <div class="photo-preview-wrap" id="fitPhotoPreviewWrap" style="display:none;">
+              <img id="fitPhotoPreview" alt="Fit preview" />
+            </div>
+            <input type="file" id="fitPhotoInput" accept="image/*" style="display:none;" />
+            <div class="photo-controls">
+              <button type="button" class="btn btn-secondary btn-sm" id="fitPhotoUploadBtn">📷 Choose / Take Fit Photo</button>
+              <button type="button" class="btn btn-danger btn-sm" id="fitPhotoRemoveBtn" style="display:none;">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fitNameInput">Fit Name</label>
+          <input type="text" class="input" id="fitNameInput" placeholder="e.g. Rainy Day Streetwear" />
+        </div>
+
+        <div class="field">
+          <label>Select from Saved Pieces (<span id="selectedPiecesCount">0</span> selected)</label>
+          <div class="chips-scroll" id="fitPiecePickerCats" style="margin-bottom:4px; padding-bottom:4px;"></div>
+          <div class="picker-grid" id="fitPiecePickerGrid"></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="quickCreatePieceFromFitBtn" style="margin-top:6px;">
+            + Add New Piece to Wardrobe
+          </button>
+        </div>
+
+        <details class="custom-slots-details" id="customSlotsDetails">
+          <summary>Or type extra items manually (optional)</summary>
+          <div style="display:grid; gap:10px; margin-top:10px;">
+            <div class="field"><label>Top</label><input type="text" class="input" id="slotTop" placeholder="e.g. White tee" /></div>
+            <div class="field"><label>Bottom</label><input type="text" class="input" id="slotBottom" placeholder="e.g. Cargo trousers" /></div>
+            <div class="field"><label>Shoes</label><input type="text" class="input" id="slotShoes" placeholder="e.g. Air Force 1s" /></div>
+            <div class="field"><label>Layers</label><input type="text" class="input" id="slotLayers" placeholder="e.g. Puffer jacket" /></div>
+            <div class="field"><label>Accessories</label><input type="text" class="input" id="slotAccessories" placeholder="e.g. Silver chain, beanie" /></div>
+          </div>
+        </details>
+
+        <div class="field">
+          <label>Vibe & Weather Tags</label>
+          <div class="tag-picker" id="fitTagPicker"></div>
+        </div>
+
+        <div class="field">
+          <label for="fitNotesInput">Notes</label>
+          <textarea class="textarea" id="fitNotesInput" placeholder="Occasion, comfort, weather notes..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="fitModal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveFitBtn">Save Fit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ASSIGN FIT TO DAY -->
+  <div class="modal-backdrop" id="assignDayModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Assign Fit to Day</h3>
+        <button type="button" class="icon-btn" data-close="assignDayModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted" id="assignFitSubtitle" style="margin:0;"></p>
+        <div class="check-list" id="assignDayList"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close="assignDayModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD PIECE TO FITS -->
+  <div class="modal-backdrop" id="addToFitModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Add Piece to Fits</h3>
+        <button type="button" class="icon-btn" data-close="addToFitModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted" id="addToFitSubtitle" style="margin:0;"></p>
+        <button type="button" class="btn btn-primary btn-full" id="startNewFitWithPieceBtn">+ Create New Fit with This Piece</button>
+        <div class="check-list" id="addToFitList"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="addToFitModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS & BACKUP -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Settings & Storage</h3>
+        <button type="button" class="icon-btn" data-close="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-grid" id="storageStats"></div>
+        <p class="muted" id="storageBackendInfo" style="margin:0; text-align:center;"></p>
+
+        <button type="button" class="btn btn-primary btn-full" id="settingsSaveNowBtn">💾 Save Everything Now</button>
+        <button type="button" class="btn btn-secondary btn-full" id="toggleThemeBtn">🌗 Switch Light / Dark Mode</button>
+
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-secondary" style="flex:1;" id="exportBackupBtn">⬇️ Export Backup</button>
+          <button type="button" class="btn btn-secondary" style="flex:1;" id="importBackupBtn">⬆️ Import Backup</button>
+          <input type="file" id="importBackupInput" accept="application/json,.json" style="display:none;" />
+        </div>
+
+        <button type="button" class="btn btn-danger btn-full" id="resetAllDataBtn">Reset App to Starter Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="photoLightbox">
+    <img id="lightboxImg" alt="Full size preview" />
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ---------------- CONSTANTS ---------------- */
+      const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const CATEGORIES = ['Top', 'Bottom', 'Shoes', 'Layers', 'Accessories'];
+      const CAT_EMOJI = {
+        Top: '👕',
+        Bottom: '👖',
+        Shoes: '👟',
+        Layers: '🧥',
+        Accessories: '🧢'
+      };
+      const ALL_TAGS = ['Casual', 'Smart', 'Comfy', 'Streetwear', 'Sporty', 'Warm', 'Cold', 'Rainy', 'Going Out'];
+      const DB_NAME = 'FitWeekPermanentDB';
+      const DB_STORE = 'appState';
+      const DB_KEY = 'fitweek_v2';
+      const LS_FALLBACK_KEY = 'fitweek_v2_fallback';
+
+      /* ---------------- HELPERS ---------------- */
+      function uid(prefix = 'id') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getTodayIndex() {
+        // Maps JS Sunday=0..Saturday=6 into UK Monday=0..Sunday=6
+        return (new Date().getDay() + 6) % 7;
+      }
+
+      function getWeekDates() {
+        const now = new Date();
+        const todayIdx = getTodayIndex();
+        const monday = new Date(now);
+        monday.setDate(now.getDate() - todayIdx);
+        return DAYS.map((_, i) => {
+          const d = new Date(monday);
+          d.setDate(monday.getDate() + i);
+          return d.getDate();
+        });
+      }
+
+      function emptySlots() {
+        return { Top: '', Bottom: '', Shoes: '', Layers: '', Accessories: '' };
+      }
+
+      function emptyDay() {
+        return {
+          fitId: null,
+          name: '',
+          tags: [],
+          pieceIds: [],
+          customSlots: emptySlots(),
+          notes: '',
+          photo: '',
+          worn: false
+        };
+      }
+
+      function createDefaultState() {
+        const p1 = { id: 'p_hoodie', name: 'Charcoal Boxy Hoodie', category: 'Top', notes: 'Heavyweight cotton', photo: '' };
+        const p2 = { id: 'p_cargos', name: 'Black Relaxed Cargos', category: 'Bottom', notes: 'Everyday fit', photo: '' };
+        const p3 = { id: 'p_sneakers', name: 'White Low Trainers', category: 'Shoes', notes: 'Clean daily pair', photo: '' };
+        const p4 = { id: 'p_jacket', name: 'Oversized Denim Jacket', category: 'Layers', notes: 'Great for mild days', photo: '' };
+
+        const week = {};
+        for (let i = 0; i < 7; i++) week[i] = emptyDay();
+
+        return {
+          version: 2,
+          theme: 'dark',
+          selectedDay: getTodayIndex(),
+          pieces: [p1, p2, p3, p4],
+          fits: [
+            {
+              id: 'f_starter1',
+              name: 'Relaxed Everyday',
+              tags: ['Casual', 'Comfy'],
+              pieceIds: ['p_hoodie', 'p_cargos', 'p_sneakers'],
+              customSlots: emptySlots(),
+              notes: 'Easy go-to combo for chilling or heading out.',
+              photo: ''
+            },
+            {
+              id: 'f_starter2',
+              name: 'Layered Street',
+              tags: ['Streetwear', 'Cold'],
+              pieceIds: ['p_hoodie', 'p_jacket', 'p_cargos', 'p_sneakers'],
+              customSlots: emptySlots(),
+              notes: 'Throw the denim jacket over the hoodie when it cools down.',
+              photo: ''
+            }
+          ],
+          week
+        };
+      }
+
+      /* ---------------- iOS HOME SCREEN ICON GENERATOR ---------------- */
+      function injectAppleTouchIcon() {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 180;
+          canvas.height = 180;
+          const ctx = canvas.getContext('2d');
+          const grad = ctx.createLinearGradient(0, 0, 180, 180);
+          grad.addColorStop(0, '#6c8cff');
+          grad.addColorStop(1, '#8b5cf6');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 180, 180);
+
+          // Draw minimal white hanger icon
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 11;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.arc(90, 56, 14, Math.PI, 0.25 * Math.PI, false);
+          ctx.lineTo(90, 76);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(90, 76);
+          ctx.lineTo(146, 118);
+          ctx.quadraticCurveTo(152, 123, 144, 128);
+          ctx.lineTo(36, 128);
+          ctx.quadraticCurveTo(28, 123, 34, 118);
+          ctx.closePath();
+          ctx.stroke();
+
+          const link = document.createElement('link');
+          link.rel = 'apple-touch-icon';
+          link.href = canvas.toDataURL('image/png');
+          document.head.appendChild(link);
+        } catch (_) {}
+      }
+
+      /* ---------------- PERMANENT STORAGE (INDEXEDDB + FALLBACK) ---------------- */
+      let dbInstance = null;
+      let usingIndexedDB = false;
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB unavailable'));
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE);
+            }
+          };
+          req.onsuccess = (e) => {
+            dbInstance = e.target.result;
+            usingIndexedDB = true;
+            resolve(dbInstance);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function loadFromStorage() {
+        try {
+          const db = dbInstance || await openDB();
+          const data = await new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const req = tx.objectStore(DB_STORE).get(DB_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          if (data) return sanitizeState(data);
+        } catch (_) {
+          // Fall back to localStorage
+        }
+
+        try {
+          const raw = localStorage.getItem(LS_FALLBACK_KEY);
+          if (raw) return sanitizeState(JSON.parse(raw));
+        } catch (_) {}
+
+        return createDefaultState();
+      }
+
+      async function saveToStorage(data) {
+        const cloned = JSON.parse(JSON.stringify(data));
+        let savedOk = false;
+
+        try {
+          const db = dbInstance || await openDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readwrite');
+            tx.objectStore(DB_STORE).put(cloned, DB_KEY);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          savedOk = true;
+        } catch (_) {
+          savedOk = false;
+        }
+
+        if (!savedOk) {
+          try {
+            localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(cloned));
+            savedOk = true;
+          } catch (err) {
+            showToast('Storage full — export a backup or remove some photos');
+            return false;
+          }
+        }
+        return savedOk;
+      }
+
+      function sanitizeState(raw) {
+        const def = createDefaultState();
+        const s = {
+          version: 2,
+          theme: raw.theme === 'light' ? 'light' : 'dark',
+          selectedDay: typeof raw.selectedDay === 'number' && raw.selectedDay >= 0 && raw.selectedDay <= 6
+            ? raw.selectedDay : getTodayIndex(),
+          pieces: Array.isArray(raw.pieces) ? raw.pieces.map(p => ({
+            id: p.id || uid('p'),
+            name: String(p.name || 'Unnamed Piece'),
+            category: CATEGORIES.includes(p.category) ? p.category : 'Top',
+            notes: String(p.notes || ''),
+            photo: typeof p.photo === 'string' ? p.photo : ''
+          })) : def.pieces,
+          fits: Array.isArray(raw.fits) ? raw.fits.map(f => ({
+            id: f.id || uid('f'),
+            name: String(f.name || 'Untitled Fit'),
+            tags: Array.isArray(f.tags) ? f.tags : [],
+            pieceIds: Array.isArray(f.pieceIds) ? f.pieceIds : [],
+            customSlots: Object.assign(emptySlots(), f.customSlots || {}),
+            notes: String(f.notes || ''),
+            photo: typeof f.photo === 'string' ? f.photo : ''
+          })) : def.fits,
+          week: {}
+        };
+
+        const validPieceIds = new Set(s.pieces.map(p => p.id));
+        s.fits.forEach(f => {
+          f.pieceIds = f.pieceIds.filter(id => validPieceIds.has(id));
+        });
+
+        for (let i = 0; i < 7; i++) {
+          const d = (raw.week && raw.week[i]) ? raw.week[i] : emptyDay();
+          s.week[i] = {
+            fitId: d.fitId || null,
+            name: String(d.name || ''),
+            tags: Array.isArray(d.tags) ? d.tags : [],
+            pieceIds: Array.isArray(d.pieceIds) ? d.pieceIds.filter(id => validPieceIds.has(id)) : [],
+            customSlots: Object.assign(emptySlots(), d.customSlots || {}),
+            notes: String(d.notes || ''),
+            photo: typeof d.photo === 'string' ? d.photo : '',
+            worn: Boolean(d.worn)
+          };
+        }
+        return s;
+      }
+
+      /* ---------------- IMAGE COMPRESSION ---------------- */
+      function compressImageFile(file, maxDim = 900, quality = 0.78) {
+        return new Promise((resolve, reject) => {
+          if (!file || !file.type.startsWith('image/')) {
+            reject(new Error('Please choose a valid image file.'));
+            return;
+          }
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              let { width, height } = img;
+              if (width > maxDim || height > maxDim) {
+                if (width >= height) {
+                  height = Math.round((height * maxDim) / width);
+                  width = maxDim;
+                } else {
+                  width = Math.round((width * maxDim) / height);
+                  height = maxDim;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              const dataUrl = canvas.toDataURL('image/jpeg', quality);
+              URL.revokeObjectURL(url);
+              resolve(dataUrl);
+            } catch (err) {
+              URL.revokeObjectURL(url);
+              reject(err);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Could not read that photo.'));
+          };
+          img.src = url;
+        });
+      }
+
+      /* ---------------- APP STATE & UI STATE ---------------- */
+      let state = createDefaultState();
+      let activeTab = 'week';
+      let fitTagFilter = 'All';
+      let pieceCatFilter = 'All';
+
+      // Modal editor working state
+      let editingPieceId = null;
+      let pieceDraftPhoto = '';
+      let returnToFitModalAfterPiece = false;
+
+      let fitModalMode = 'fit'; // 'fit' or 'day'
+      let editingFitId = null;
+      let editingDayIdx = null;
+      let fitDraftPhoto = '';
+      let fitDraftPieceIds = [];
+      let fitDraftTags = [];
+      let fitPickerCat = 'All';
+
+      let assigningFitId = null;
+      let addingPieceId = null;
+
+      /* ---------------- SAVE MANAGER ---------------- */
+      let saveTimer = null;
+      async function commitState(showConfirmation = false) {
+        const pill = document.getElementById('manualSaveBtn');
+        const label = document.getElementById('saveStatusText');
+        pill.classList.add('saving');
+        label.textContent = 'Saving…';
+
+        const ok = await saveToStorage(state);
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          pill.classList.remove('saving');
+          label.textContent = ok ? 'Saved ✓' : 'Retry Save';
+          if (showConfirmation && ok) {
+            showToast('All outfits & photos saved ✓');
+          }
+        }, 180);
+      }
+
+      /* ---------------- TOAST & MODALS ---------------- */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+        document.body.classList.add('modal-open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+        const anyOpen = document.querySelectorAll('.modal-backdrop.open').length > 0;
+        if (!anyOpen) document.body.classList.remove('modal-open');
+      }
+
+      function openLightbox(src) {
+        if (!src) return;
+        document.getElementById('lightboxImg').src = src;
+        document.getElementById('photoLightbox').classList.add('open');
+      }
+
+      /* ---------------- DATA LOOKUP HELPERS ---------------- */
+      function getPieceById(id) {
+        return state.pieces.find(p => p.id === id) || null;
+      }
+
+      function getLinkedPieces(pieceIds) {
+        return (pieceIds || []).map(getPieceById).filter(Boolean);
+      }
+
+      function getOutfitVisualPhotos(outfit) {
+        if (outfit.photo) return { type: 'hero', photos: [outfit.photo] };
+        const piecePhotos = getLinkedPieces(outfit.pieceIds)
+          .map(p => p.photo)
+          .filter(Boolean)
+          .slice(0, 4);
+        if (piecePhotos.length > 0) return { type: 'collage', photos: piecePhotos };
+        return { type: 'none', photos: [] };
+      }
+
+      function hasAnyOutfitContent(outfit) {
+        if (!outfit) return false;
+        if (outfit.name.trim() || outfit.photo || outfit.notes.trim()) return true;
+        if (outfit.pieceIds && outfit.pieceIds.length > 0) return true;
+        if (outfit.tags && outfit.tags.length > 0) return true;
+        return CATEGORIES.some(c => outfit.customSlots && outfit.customSlots[c] && outfit.customSlots[c].trim());
+      }
+
+      function renderVisualHTML(outfit) {
+        const vis = getOutfitVisualPhotos(outfit);
+        if (vis.type === 'hero') {
+          return `<img class="fit-hero-img" src="${vis.photos[0]}" data-zoom="1" alt="Outfit photo" />`;
+        }
+        if (vis.type === 'collage') {
+          const singleClass = vis.photos.length === 1 ? ' single' : '';
+          return `<div class="collage-grid${singleClass}">
+            ${vis.photos.map(src => `<img src="${src}" data-zoom="1" alt="Piece photo" />`).join('')}
+          </div>`;
+        }
+        return '';
+      }
+
+      function renderLinkedPiecesStrip(pieceIds) {
+        const linked = getLinkedPieces(pieceIds);
+        if (!linked.length) return '';
+        return `
+          <div class="linked-pieces-strip">
+            ${linked.map(p => `
+              <div class="mini-piece-card" data-zoom-src="${p.photo ? escapeHtml(p.photo) : ''}">
+                ${p.photo
+                  ? `<img class="mini-piece-thumb" src="${p.photo}" alt="${escapeHtml(p.name)}" />`
+                  : `<div class="mini-piece-placeholder">${CAT_EMOJI[p.category] || '👕'}</div>`
+                }
+                <div class="mini-piece-info">
+                  <div class="mini-piece-name">${escapeHtml(p.name)}</div>
+                  <div class="mini-piece-cat">${escapeHtml(p.category)}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderCustomSlotsHTML(customSlots) {
+        const filled = CATEGORIES.filter(c => customSlots && customSlots[c] && customSlots[c].trim());
+        if (!filled.length) return '';
+        return `
+          <div class="slots-list">
+            ${filled.map(c => `
+              <div class="slot-row">
+                <span class="slot-key">${escapeHtml(c)}</span>
+                <span class="slot-val">${escapeHtml(customSlots[c])}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      /* ---------------- THEME ---------------- */
+      function applyTheme() {
+        const isLight = state.theme === 'light';
+        document.body.classList.toggle('light', isLight);
+        document.getElementById('themeColorMeta').setAttribute('content', isLight ? '#f3f5f9' : '#0b0c10');
+      }
+
+      /* ---------------- RENDER: THIS WEEK ---------------- */
+      function renderWeekTab() {
+        const dates = getWeekDates();
+        const todayIdx = getTodayIndex();
+
+        // Day strip
+        const strip = document.getElementById('weekStrip');
+        strip.innerHTML = DAYS.map((_, idx) => {
+          const d = state.week[idx];
+          const planned = hasAnyOutfitContent(d);
+          const classes = ['day-pill'];
+          if (idx === todayIdx) classes.push('today');
+          if (idx === state.selectedDay) classes.push('selected');
+          return `
+            <button type="button" class="${classes.join(' ')}" data-select-day="${idx}">
+              <span class="day-label">${DAY_SHORT[idx]}</span>
+              <span class="day-num">${dates[idx]}</span>
+              <span class="day-dots">
+                ${planned ? '<span class="dot-planned"></span>' : ''}
+                ${d.worn ? '<span class="dot-worn"></span>' : ''}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        // Selected day detail card
+        const dayIdx = state.selectedDay;
+        const dayData = state.week[dayIdx];
+        const planned = hasAnyOutfitContent(dayData);
+        const dayContainer = document.getElementById('dayDetailContainer');
+
+        if (!planned) {
+          dayContainer.innerHTML = `
+            <div class="card">
+              <div class="day-top-row">
+                <div>
+                  <h2 class="day-title">${DAYS[dayIdx]}</h2>
+                  <div class="day-subtitle">${dayIdx === todayIdx ? 'Today • ' : ''}No outfit planned yet</div>
+                </div>
+              </div>
+              <div class="empty-state" style="border:none; padding:20px 10px;">
+                <div class="emoji">🧥</div>
+                <h3>Plan ${DAYS[dayIdx]}'s fit</h3>
+                <p>Pick one of your Saved Fits, combine Saved Pieces, or log something new.</p>
+                <div class="action-row">
+                  <button type="button" class="btn btn-primary" data-edit-day="${dayIdx}">+ Plan Outfit</button>
+                  <button type="button" class="btn btn-secondary" id="dayPickRandomBtn">🎲 Pick Random Fit</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          const linkedCount = getLinkedPieces(dayData.pieceIds).length;
+          dayContainer.innerHTML = `
+            <div class="card">
+              <div class="day-top-row">
+                <div>
+                  <h2 class="day-title">${escapeHtml(dayData.name || `${DAYS[dayIdx]}'s Fit`)}</h2>
+                  <div class="day-subtitle">${DAYS[dayIdx]}${dayIdx === todayIdx ? ' (Today)' : ''}${linkedCount ? ` • ${linkedCount} saved piece${linkedCount > 1 ? 's' : ''}` : ''}</div>
+                </div>
+                <button type="button" class="worn-toggle ${dayData.worn ? 'worn' : ''}" data-toggle-worn="${dayIdx}">
+                  ${dayData.worn ? '✓ Worn' : 'Mark Worn'}
+                </button>
+              </div>
+
+              ${renderVisualHTML(dayData)}
+
+              ${dayData.tags.length ? `
+                <div class="tag-row">
+                  ${dayData.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+                </div>
+              ` : ''}
+
+              ${renderLinkedPiecesStrip(dayData.pieceIds)}
+              ${renderCustomSlotsHTML(dayData.customSlots)}
+
+              ${dayData.notes ? `<div class="notes-box">${escapeHtml(dayData.notes)}</div>` : ''}
+
+              <div class="action-row">
+                <button type="button" class="btn btn-primary btn-sm" data-edit-day="${dayIdx}">✏️ Edit Day</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-save-day-as-fit="${dayIdx}">⭐ Save to Fits</button>
+                <button type="button" class="btn btn-danger btn-sm" data-clear-day="${dayIdx}">Clear</button>
+              </div>
+            </div>
+          `;
+        }
+
+        // Week overview
+        const overview = document.getElementById('weekOverview');
+        overview.innerHTML = DAYS.map((dayName, idx) => {
+          const d = state.week[idx];
+          const plannedDay = hasAnyOutfitContent(d);
+          const vis = getOutfitVisualPhotos(d);
+          const thumbHtml = vis.photos.length
+            ? `<img class="overview-thumb" src="${vis.photos[0]}" alt="" />`
+            : `<div class="overview-thumb">${d.worn ? '✅' : (plannedDay ? '🧥' : '➕')}</div>`;
+          const pieceSummary = getLinkedPieces(d.pieceIds).map(p => p.name).join(', ');
+          const subtitle = plannedDay
+            ? (d.name || pieceSummary || 'Custom outfit')
+            : 'Tap to plan';
+
+          return `
+            <div class="overview-item ${idx === state.selectedDay ? 'selected' : ''}" data-select-day="${idx}">
+              ${thumbHtml}
+              <div class="overview-meta">
+                <div class="overview-day">${dayName}${idx === todayIdx ? ' • Today' : ''}</div>
+                <div class="overview-title" style="${plannedDay ? '' : 'color:var(--text-muted); font-weight:500;'}">${escapeHtml(subtitle)}</div>
+              </div>
+              ${d.worn ? '<span class="tag" style="background:var(--success-soft); color:var(--success);">Worn</span>' : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* ---------------- RENDER: SAVED FITS ---------------- */
+      function renderFitsTab() {
+        // Filter chips
+        const filterContainer = document.getElementById('fitTagFilters');
+        const filterOptions = ['All', ...ALL_TAGS];
+        filterContainer.innerHTML = filterOptions.map(tag => `
+          <button type="button" class="chip ${fitTagFilter === tag ? 'active' : ''}" data-fit-tag="${tag}">${tag}</button>
+        `).join('');
+
+        const q = (document.getElementById('fitSearch').value || '').trim().toLowerCase();
+        const filtered = state.fits.filter(f => {
+          const matchesTag = fitTagFilter === 'All' || f.tags.includes(fitTagFilter);
+          if (!matchesTag) return false;
+          if (!q) return true;
+          const pieceNames = getLinkedPieces(f.pieceIds).map(p => p.name).join(' ').toLowerCase();
+          const slotVals = Object.values(f.customSlots || {}).join(' ').toLowerCase();
+          return (
+            f.name.toLowerCase().includes(q) ||
+            f.notes.toLowerCase().includes(q) ||
+            f.tags.join(' ').toLowerCase().includes(q) ||
+            pieceNames.includes(q) ||
+            slotVals.includes(q)
+          );
+        });
+
+        const list = document.getElementById('fitsList');
+        if (!filtered.length) {
+          list.innerHTML = `
+            <div class="empty-state">
+              <div class="emoji">✨</div>
+              <h3>${state.fits.length ? 'No matching fits' : 'No saved fits yet'}</h3>
+              <p>Combine items from Saved Pieces and save a photo of your favourite outfits.</p>
+              <button type="button" class="btn btn-primary" id="emptyNewFitBtn">+ Create Fit</button>
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = filtered.map(f => {
+          const vis = getOutfitVisualPhotos(f);
+          let mediaHtml = '';
+          if (vis.type === 'hero') {
+            mediaHtml = `<div class="fit-card-media"><img src="${vis.photos[0]}" data-zoom="1" alt="${escapeHtml(f.name)}" /></div>`;
+          } else if (vis.type === 'collage') {
+            const singleClass = vis.photos.length === 1 ? ' single' : '';
+            mediaHtml = `
+              <div class="collage-grid${singleClass}" style="margin-bottom:0; border-radius:0;">
+                ${vis.photos.map(src => `<img src="${src}" data-zoom="1" alt="Piece photo" />`).join('')}
+              </div>
+            `;
+          }
+
+          return `
+            <article class="fit-card">
+              ${mediaHtml}
+              <div class="fit-card-body">
+                <h3 class="fit-card-title">${escapeHtml(f.name)}</h3>
+                ${f.tags.length ? `
+                  <div class="tag-row">
+                    ${f.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+                  </div>
+                ` : ''}
+                ${renderLinkedPiecesStrip(f.pieceIds)}
+                ${renderCustomSlotsHTML(f.customSlots)}
+                ${f.notes ? `<div class="notes-box">${escapeHtml(f.notes)}</div>` : ''}
+                <div class="action-row">
+                  <button type="button" class="btn btn-primary btn-sm" data-assign-fit="${f.id}">📅 Assign to Day</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-edit-fit="${f.id}">✏️ Edit</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-delete-fit="${f.id}">🗑️</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      /* ---------------- RENDER: SAVED PIECES ---------------- */
+      function renderPiecesTab() {
+        const filterContainer = document.getElementById('pieceCategoryFilters');
+        const opts = ['All', ...CATEGORIES];
+        filterContainer.innerHTML = opts.map(cat => `
+          <button type="button" class="chip ${pieceCatFilter === cat ? 'active' : ''}" data-piece-cat="${cat}">
+            ${cat === 'All' ? 'All' : `${CAT_EMOJI[cat]} ${cat}`}
+          </button>
+        `).join('');
+
+        const q = (document.getElementById('pieceSearch').value || '').trim().toLowerCase();
+        const filtered = state.pieces.filter(p => {
+          const matchesCat = pieceCatFilter === 'All' || p.category === pieceCatFilter;
+          if (!matchesCat) return false;
+          if (!q) return true;
+          return (
+            p.name.toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q) ||
+            p.notes.toLowerCase().includes(q)
+          );
+        });
+
+        const grid = document.getElementById('piecesGrid');
+        if (!filtered.length) {
+          grid.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              <div class="emoji">👕</div>
+              <h3>${state.pieces.length ? 'No matching pieces' : 'Your wardrobe is empty'}</h3>
+              <p>Add photos of your tops, trousers, shoes, and jackets so you can snap them into fits in seconds.</p>
+              <button type="button" class="btn btn-primary" id="emptyNewPieceBtn">+ Add Piece</button>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(p => {
+          const fitCount = state.fits.filter(f => f.pieceIds.includes(p.id)).length;
+          return `
+            <article class="piece-card">
+              <div class="piece-media">
+                ${p.photo
+                  ? `<img src="${p.photo}" data-zoom="1" alt="${escapeHtml(p.name)}" />`
+                  : `<span class="placeholder-emoji">${CAT_EMOJI[p.category] || '👕'}</span>`
+                }
+                <span class="piece-badge">${escapeHtml(p.category)}</span>
+              </div>
+              <div class="piece-body">
+                <div class="piece-name">${escapeHtml(p.name)}</div>
+                ${p.notes ? `<div class="piece-notes">${escapeHtml(p.notes)}</div>` : ''}
+                <div class="piece-usage">Used in ${fitCount} saved fit${fitCount === 1 ? '' : 's'}</div>
+                <div class="piece-actions">
+                  <button type="button" class="btn btn-primary" data-add-piece-to-fit="${p.id}">+ Fit</button>
+                  <button type="button" class="btn btn-secondary" data-edit-piece="${p.id}">Edit</button>
+                  <button type="button" class="btn btn-danger" style="flex:0 0 34px;" data-delete-piece="${p.id}" aria-label="Delete">🗑️</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderWeekTab();
+        renderFitsTab();
+        renderPiecesTab();
+      }
+
+      /* ---------------- PIECE MODAL LOGIC ---------------- */
+      function openPieceModal(pieceId = null, returnToFit = false) {
+        editingPieceId = pieceId;
+        returnToFitModalAfterPiece = returnToFit;
+        const piece = pieceId ? getPieceById(pieceId) : null;
+
+        document.getElementById('pieceModalTitle').textContent = piece ? 'Edit Piece' : 'Add Clothing Piece';
+        document.getElementById('pieceNameInput').value = piece ? piece.name : '';
+        document.getElementById('pieceCategoryInput').value = piece ? piece.category : (pieceCatFilter !== 'All' ? pieceCatFilter : 'Top');
+        document.getElementById('pieceNotesInput').value = piece ? piece.notes : '';
+
+        pieceDraftPhoto = piece ? piece.photo : '';
+        updatePiecePhotoPreview();
+        openModal('pieceModal');
+      }
+
+      function updatePiecePhotoPreview() {
+        const wrap = document.getElementById('piecePhotoPreviewWrap');
+        const img = document.getElementById('piecePhotoPreview');
+        const rem = document.getElementById('piecePhotoRemoveBtn');
+        if (pieceDraftPhoto) {
+          img.src = pieceDraftPhoto;
+          wrap.style.display = 'block';
+          rem.style.display = 'inline-flex';
+        } else {
+          img.src = '';
+          wrap.style.display = 'none';
+          rem.style.display = 'none';
+        }
+      }
+
+      function savePieceFromModal() {
+        const name = document.getElementById('pieceNameInput').value.trim();
+        if (!name) {
+          showToast('Please enter a name for this piece');
+          return;
+        }
+        const category = document.getElementById('pieceCategoryInput').value;
+        const notes = document.getElementById('pieceNotesInput').value.trim();
+
+        let savedId;
+        if (editingPieceId) {
+          const existing = getPieceById(editingPieceId);
+          if (existing) {
+            existing.name = name;
+            existing.category = category;
+            existing.notes = notes;
+            existing.photo = pieceDraftPhoto;
+            savedId = existing.id;
+          }
+        } else {
+          const newPiece = {
+            id: uid('p'),
+            name,
+            category,
+            notes,
+            photo: pieceDraftPhoto
+          };
+          state.pieces.unshift(newPiece);
+          savedId = newPiece.id;
+        }
+
+        closeModal('pieceModal');
+        renderAll();
+        commitState();
+        showToast(editingPieceId ? 'Piece updated ✓' : 'Piece saved to wardrobe ✓');
+
+        if (returnToFitModalAfterPiece && savedId) {
+          returnToFitModalAfterPiece = false;
+          if (!fitDraftPieceIds.includes(savedId)) {
+            fitDraftPieceIds.push(savedId);
+          }
+          renderFitPiecePicker();
+        }
+      }
+
+      /* ---------------- FIT / DAY MODAL LOGIC ---------------- */
+      function openFitModal({ mode = 'fit', fitId = null, dayIdx = null, prefillPieceIds = [] }) {
+        fitModalMode = mode;
+        editingFitId = fitId;
+        editingDayIdx = dayIdx;
+        fitPickerCat = 'All';
+
+        let source = null;
+        const quickLoadWrap = document.getElementById('dayQuickLoadWrap');
+
+        if (mode === 'day') {
+          source = state.week[dayIdx];
+          document.getElementById('fitModalTitle').textContent = `Plan ${DAYS[dayIdx]}`;
+          document.getElementById('saveFitBtn').textContent = `Save ${DAYS[dayIdx]}`;
+          quickLoadWrap.style.display = 'block';
+          populateDayQuickLoad();
+        } else {
+          source = fitId ? state.fits.find(f => f.id === fitId) : null;
+          document.getElementById('fitModalTitle').textContent = source ? 'Edit Saved Fit' : 'New Saved Fit';
+          document.getElementById('saveFitBtn').textContent = 'Save Fit';
+          quickLoadWrap.style.display = 'none';
+        }
+
+        document.getElementById('fitNameInput').value = source ? source.name : '';
+        document.getElementById('fitNotesInput').value = source ? source.notes : '';
+        fitDraftPhoto = source ? source.photo : '';
+        fitDraftPieceIds = source ? [...source.pieceIds] : [...prefillPieceIds];
+        fitDraftTags = source ? [...source.tags] : [];
+
+        const slots = source ? (source.customSlots || emptySlots()) : emptySlots();
+        document.getElementById('slotTop').value = slots.Top || '';
+        document.getElementById('slotBottom').value = slots.Bottom || '';
+        document.getElementById('slotShoes').value = slots.Shoes || '';
+        document.getElementById('slotLayers').value = slots.Layers || '';
+        document.getElementById('slotAccessories').value = slots.Accessories || '';
+
+        const hasCustomSlots = CATEGORIES.some(c => slots[c] && slots[c].trim());
+        document.getElementById('customSlotsDetails').open = hasCustomSlots;
+
+        updateFitPhotoPreview();
+        renderFitPiecePicker();
+        renderFitTagPicker();
+        openModal('fitModal');
+      }
+
+      function populateDayQuickLoad() {
+        const sel = document.getElementById('dayQuickLoadSelect');
+        sel.innerHTML = `<option value="">— Load a Saved Fit into this day —</option>` +
+          state.fits.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('');
+      }
+
+      function updateFitPhotoPreview() {
+        const wrap = document.getElementById('fitPhotoPreviewWrap');
+        const img = document.getElementById('fitPhotoPreview');
+        const rem = document.getElementById('fitPhotoRemoveBtn');
+        if (fitDraftPhoto) {
+          img.src = fitDraftPhoto;
+          wrap.style.display = 'block';
+          rem.style.display = 'inline-flex';
+        } else {
+          img.src = '';
+          wrap.style.display = 'none';
+          rem.style.display = 'none';
+        }
+      }
+
+      function renderFitPiecePicker() {
+        document.getElementById('selectedPiecesCount').textContent = fitDraftPieceIds.length;
+
+        const catsEl = document.getElementById('fitPiecePickerCats');
+        catsEl.innerHTML = ['All', ...CATEGORIES].map(cat => `
+          <button type="button" class="chip ${fitPickerCat === cat ? 'active' : ''}" data-picker-cat="${cat}">${cat}</button>
+        `).join('');
+
+        const grid = document.getElementById('fitPiecePickerGrid');
+        const items = state.pieces.filter(p => fitPickerCat === 'All' || p.category === fitPickerCat);
+
+        if (!items.length) {
+          grid.innerHTML = `<div class="muted" style="grid-column:1/-1; padding:12px; text-align:center;">No saved pieces in this category yet.</div>`;
+          return;
+        }
+
+        grid.innerHTML = items.map(p => {
+          const selected = fitDraftPieceIds.includes(p.id);
+          return `
+            <button type="button" class="picker-item ${selected ? 'selected' : ''}" data-toggle-picker-piece="${p.id}">
+              <span class="check-badge">✓</span>
+              ${p.photo
+                ? `<img class="picker-thumb" src="${p.photo}" alt="${escapeHtml(p.name)}" />`
+                : `<div class="picker-emoji">${CAT_EMOJI[p.category] || '👕'}</div>`
+              }
+              <div class="picker-label">${escapeHtml(p.name)}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderFitTagPicker() {
+        const container = document.getElementById('fitTagPicker');
+        container.innerHTML = ALL_TAGS.map(t => `
+          <button type="button" class="tag-option ${fitDraftTags.includes(t) ? 'selected' : ''}" data-toggle-fit-tag="${t}">${t}</button>
+        `).join('');
+      }
+
+      function saveFitFromModal() {
+        const name = document.getElementById('fitNameInput').value.trim();
+        const notes = document.getElementById('fitNotesInput').value.trim();
+        const customSlots = {
+          Top: document.getElementById('slotTop').value.trim(),
+          Bottom: document.getElementById('slotBottom').value.trim(),
+          Shoes: document.getElementById('slotShoes').value.trim(),
+          Layers: document.getElementById('slotLayers').value.trim(),
+          Accessories: document.getElementById('slotAccessories').value.trim()
+        };
+
+        if (fitModalMode === 'fit') {
+          if (!name && fitDraftPieceIds.length === 0 && !fitDraftPhoto && !Object.values(customSlots).some(Boolean)) {
+            showToast('Add a fit name, photo, or at least one piece');
+            return;
+          }
+          const finalName = name || (getLinkedPieces(fitDraftPieceIds)[0]?.name ? `${getLinkedPieces(fitDraftPieceIds)[0].name} Fit` : 'Untitled Fit');
+
+          if (editingFitId) {
+            const f = state.fits.find(item => item.id === editingFitId);
+            if (f) {
+              f.name = finalName;
+              f.photo = fitDraftPhoto;
+              f.pieceIds = [...fitDraftPieceIds];
+              f.tags = [...fitDraftTags];
+              f.customSlots = customSlots;
+              f.notes = notes;
+            }
+          } else {
+            state.fits.unshift({
+              id: uid('f'),
+              name: finalName,
+              photo: fitDraftPhoto,
+              pieceIds: [...fitDraftPieceIds],
+              tags: [...fitDraftTags],
+              customSlots,
+              notes
+            });
+          }
+          closeModal('fitModal');
+          renderAll();
+          commitState();
+          showToast(editingFitId ? 'Fit updated ✓' : 'Fit saved ✓');
+        } else {
+          // Saving to a specific Day in This Week
+          const prevWorn = state.week[editingDayIdx]?.worn || false;
+          state.week[editingDayIdx] = {
+            fitId: null,
+            name,
+            photo: fitDraftPhoto,
+            pieceIds: [...fitDraftPieceIds],
+            tags: [...fitDraftTags],
+            customSlots,
+            notes,
+            worn: prevWorn
+          };
+          closeModal('fitModal');
+          renderAll();
+          commitState();
+          showToast(`${DAYS[editingDayIdx]} saved ✓`);
+        }
+      }
+
+      /* ---------------- ASSIGN FIT TO DAY MODAL ---------------- */
+      function openAssignDayModal(fitId) {
+        const fit = state.fits.find(f => f.id === fitId);
+        if (!fit) return;
+        assigningFitId = fitId;
+        document.getElementById('assignFitSubtitle').textContent = `Tap any day to assign "${fit.name}":`;
+        renderAssignDayList();
+        openModal('assignDayModal');
+      }
+
+      function renderAssignDayList() {
+        const fit = state.fits.find(f => f.id === assigningFitId);
+        if (!fit) return;
+        const list = document.getElementById('assignDayList');
+        list.innerHTML = DAYS.map((dayName, idx) => {
+          const isAssigned = state.week[idx].fitId === fit.id;
+          return `
+            <div class="check-row ${isAssigned ? 'active' : ''}" data-assign-to-day="${idx}">
+              <div>
+                <strong>${dayName}</strong>
+                <div class="muted">${state.week[idx].name ? `Current: ${escapeHtml(state.week[idx].name)}` : 'Empty'}</div>
+              </div>
+              <span style="font-weight:700; color:var(--accent);">${isAssigned ? '✓ Assigned' : 'Assign'}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function assignFitToDay(fitId, dayIdx) {
+        const fit = state.fits.find(f => f.id === fitId);
+        if (!fit) return;
+        state.week[dayIdx] = {
+          fitId: fit.id,
+          name: fit.name,
+          tags: [...fit.tags],
+          pieceIds: [...fit.pieceIds],
+          customSlots: { ...fit.customSlots },
+          notes: fit.notes,
+          photo: fit.photo,
+          worn: false
+        };
+        state.selectedDay = dayIdx;
+        renderAll();
+        commitState();
+        showToast(`Assigned to ${DAYS[dayIdx]} ✓`);
+      }
+
+      /* ---------------- ADD PIECE TO FITS MODAL ---------------- */
+      function openAddToFitModal(pieceId) {
+        const piece = getPieceById(pieceId);
+        if (!piece) return;
+        addingPieceId = pieceId;
+        document.getElementById('addToFitSubtitle').textContent = `Tap any Saved Fit to include or remove "${piece.name}":`;
+        renderAddToFitList();
+        openModal('addToFitModal');
+      }
+
+      function renderAddToFitList() {
+        const list = document.getElementById('addToFitList');
+        if (!state.fits.length) {
+          list.innerHTML = `<div class="muted" style="text-align:center; padding:12px;">No saved fits yet — tap the button above to create one!</div>`;
+          return;
+        }
+        list.innerHTML = state.fits.map(f => {
+          const included = f.pieceIds.includes(addingPieceId);
+          const vis = getOutfitVisualPhotos(f);
+          const thumb = vis.photos.length
+            ? `<img class="check-row-thumb" src="${vis.photos[0]}" alt="" />`
+            : `<div class="check-row-thumb">✨</div>`;
+          return `
+            <div class="check-row ${included ? 'active' : ''}" data-toggle-piece-in-fit="${f.id}">
+              <div class="check-row-left">
+                ${thumb}
+                <div>
+                  <strong>${escapeHtml(f.name)}</strong>
+                  <div class="muted">${f.pieceIds.length} piece${f.pieceIds.length === 1 ? '' : 's'}</div>
+                </div>
+              </div>
+              <span style="font-weight:700; color:var(--accent);">${included ? '✓ In Fit' : '+ Add'}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* ---------------- SETTINGS & BACKUP ---------------- */
+      function openSettingsModal() {
+        const photoCount =
+          state.pieces.filter(p => p.photo).length +
+          state.fits.filter(f => f.photo).length +
+          Object.values(state.week).filter(d => d.photo).length;
+
+        const approxBytes = new Blob([JSON.stringify(state)]).size;
+        const approxMB = (approxBytes / (1024 * 1024)).toFixed(2);
+
+        document.getElementById('storageStats').innerHTML = `
+          <div class="stat-box"><div class="stat-num">${state.pieces.length}</div><div class="stat-label">Pieces</div></div>
+          <div class="stat-box"><div class="stat-num">${state.fits.length}</div><div class="stat-label">Saved Fits</div></div>
+          <div class="stat-box"><div class="stat-num">${photoCount}</div><div class="stat-label">Photos</div></div>
+        `;
+        document.getElementById('storageBackendInfo').textContent =
+          `Stored permanently on this device (${usingIndexedDB ? 'IndexedDB' : 'LocalStorage'} • ~${approxMB} MB used)`;
+
+        openModal('settingsModal');
+      }
+
+      function exportBackup() {
+        const json = JSON.stringify(state, null, 2);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `fitweek-backup-${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup exported ✓');
+      }
+
+      /* ---------------- EVENT LISTENERS ---------------- */
+      function wireEvents() {
+        // Tabs
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeTab = btn.dataset.tab;
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === `tab-${activeTab}`));
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          });
+        });
+
+        // Header buttons
+        document.getElementById('manualSaveBtn').addEventListener('click', () => commitState(true));
+        document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
+
+        // Close modal buttons & backdrop tap
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(bg => {
+          bg.addEventListener('click', (e) => {
+            if (e.target === bg) closeModal(bg.id);
+          });
+        });
+
+        // Lightbox close
+        document.getElementById('photoLightbox').addEventListener('click', () => {
+          document.getElementById('photoLightbox').classList.remove('open');
+        });
+
+        // Search inputs
+        document.getElementById('fitSearch').addEventListener('input', renderFitsTab);
+        document.getElementById('pieceSearch').addEventListener('input', renderPiecesTab);
+
+        // Top toolbar actions
+        document.getElementById('newFitBtn').addEventListener('click', () => openFitModal({ mode: 'fit' }));
+        document.getElementById('newPieceBtn').addEventListener('click', () => openPieceModal(null, false));
+        document.getElementById('surpriseFitBtn').addEventListener('click', () => {
+          if (!state.fits.length) {
+            showToast('Save a fit first!');
+            return;
+          }
+          const pick = state.fits[Math.floor(Math.random() * state.fits.length)];
+          openAssignDayModal(pick.id);
+          showToast(`🎲 Random pick: ${pick.name}`);
+        });
+
+        document.getElementById('clearWeekWornBtn').addEventListener('click', () => {
+          for (let i = 0; i < 7; i++) state.week[i].worn = false;
+          renderWeekTab();
+          commitState();
+          showToast('Reset worn markers for the week');
+        });
+
+        // Piece photo upload
+        document.getElementById('piecePhotoUploadBtn').addEventListener('click', () => {
+          document.getElementById('piecePhotoInput').click();
+        });
+        document.getElementById('piecePhotoInput').addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (!file) return;
+          try {
+            showToast('Processing photo…');
+            pieceDraftPhoto = await compressImageFile(file);
+            updatePiecePhotoPreview();
+          } catch (err) {
+            showToast(err.message || 'Could not load photo');
+          }
+        });
+        document.getElementById('piecePhotoRemoveBtn').addEventListener('click', () => {
+          pieceDraftPhoto = '';
+          updatePiecePhotoPreview();
+        });
+        document.getElementById('savePieceBtn').addEventListener('click', savePieceFromModal);
+
+        // Fit photo upload
+        document.getElementById('fitPhotoUploadBtn').addEventListener('click', () => {
+          document.getElementById('fitPhotoInput').click();
+        });
+        document.getElementById('fitPhotoInput').addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (!file) return;
+          try {
+            showToast('Processing photo…');
+            fitDraftPhoto = await compressImageFile(file);
+            updateFitPhotoPreview();
+          } catch (err) {
+            showToast(err.message || 'Could not load photo');
+          }
+        });
+        document.getElementById('fitPhotoRemoveBtn').addEventListener('click', () => {
+          fitDraftPhoto = '';
+          updateFitPhotoPreview();
+        });
+
+        // Quick-load fit into day modal
+        document.getElementById('dayQuickLoadSelect').addEventListener('change', (e) => {
+          const fit = state.fits.find(f => f.id === e.target.value);
+          if (!fit) return;
+          document.getElementById('fitNameInput').value = fit.name;
+          document.getElementById('fitNotesInput').value = fit.notes;
+          fitDraftPhoto = fit.photo;
+          fitDraftPieceIds = [...fit.pieceIds];
+          fitDraftTags = [...fit.tags];
+          document.getElementById('slotTop').value = fit.customSlots?.Top || '';
+          document.getElementById('slotBottom').value = fit.customSlots?.Bottom || '';
+          document.getElementById('slotShoes').value = fit.customSlots?.Shoes || '';
+          document.getElementById('slotLayers').value = fit.customSlots?.Layers || '';
+          document.getElementById('slotAccessories').value = fit.customSlots?.Accessories || '';
+          updateFitPhotoPreview();
+          renderFitPiecePicker();
+          renderFitTagPicker();
+          showToast(`Loaded "${fit.name}"`);
+        });
+
+        document.getElementById('quickCreatePieceFromFitBtn').addEventListener('click', () => {
+          openPieceModal(null, true);
+        });
+
+        document.getElementById('saveFitBtn').addEventListener('click', saveFitFromModal);
+
+        // Create new fit from Add-to-Fit modal
+        document.getElementById('startNewFitWithPieceBtn').addEventListener('click', () => {
+          const pid = addingPieceId;
+          closeModal('addToFitModal');
+          openFitModal({ mode: 'fit', prefillPieceIds: pid ? [pid] : [] });
+        });
+
+        // Settings actions
+        document.getElementById('settingsSaveNowBtn').addEventListener('click', () => {
+          commitState(true);
+        });
+        document.getElementById('toggleThemeBtn').addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          applyTheme();
+          commitState();
+        });
+        document.getElementById('exportBackupBtn').addEventListener('click', exportBackup);
+        document.getElementById('importBackupBtn').addEventListener('click', () => {
+          document.getElementById('importBackupInput').click();
+        });
+        document.getElementById('importBackupInput').addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (!file) return;
+          try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            state = sanitizeState(parsed);
+            renderAll();
+            await commitState();
+            closeModal('settingsModal');
+            showToast('Backup restored ✓');
+          } catch (_) {
+            showToast('Invalid backup file');
+          }
+        });
+        document.getElementById('resetAllDataBtn').addEventListener('click', async () => {
+          if (!confirm('Reset all saved pieces, fits, photos, and weekly plans?')) return;
+          state = createDefaultState();
+          renderAll();
+          await commitState();
+          closeModal('settingsModal');
+          showToast('App reset to starter data');
+        });
+
+        // Delegated clicks for dynamic elements
+        document.body.addEventListener('click', (e) => {
+          // Zoom photos
+          const zoomImg = e.target.closest('img[data-zoom="1"]');
+          if (zoomImg) {
+            openLightbox(zoomImg.src);
+            return;
+          }
+          const miniPiece = e.target.closest('.mini-piece-card[data-zoom-src]');
+          if (miniPiece && miniPiece.dataset.zoomSrc) {
+            openLightbox(miniPiece.dataset.zoomSrc);
+            return;
+          }
+
+          // Select day
+          const dayBtn = e.target.closest('[data-select-day]');
+          if (dayBtn) {
+            state.selectedDay = Number(dayBtn.dataset.selectDay);
+            renderWeekTab();
+            commitState();
+            return;
+          }
+
+          // Toggle worn
+          const wornBtn = e.target.closest('[data-toggle-worn]');
+          if (wornBtn) {
+            const idx = Number(wornBtn.dataset.toggleWorn);
+            state.week[idx].worn = !state.week[idx].worn;
+            renderWeekTab();
+            commitState();
+            return;
+          }
+
+          // Edit day
+          const editDayBtn = e.target.closest('[data-edit-day]');
+          if (editDayBtn) {
+            openFitModal({ mode: 'day', dayIdx: Number(editDayBtn.dataset.editDay) });
+            return;
+          }
+
+          // Random fit for current day
+          if (e.target.closest('#dayPickRandomBtn')) {
+            if (!state.fits.length) {
+              showToast('Add a Saved Fit first!');
+              return;
+            }
+            const pick = state.fits[Math.floor(Math.random() * state.fits.length)];
+            assignFitToDay(pick.id, state.selectedDay);
+            return;
+          }
+
+          // Save day's outfit into Saved Fits
+          const saveDayFitBtn = e.target.closest('[data-save-day-as-fit]');
+          if (saveDayFitBtn) {
+            const d = state.week[Number(saveDayFitBtn.dataset.saveDayAsFit)];
+            state.fits.unshift({
+              id: uid('f'),
+              name: d.name || `${DAYS[state.selectedDay]}'s Fit`,
+              tags: [...d.tags],
+              pieceIds: [...d.pieceIds],
+              customSlots: { ...d.customSlots },
+              notes: d.notes,
+              photo: d.photo
+            });
+            renderAll();
+            commitState();
+            showToast('Saved to Saved Fits ✓');
+            return;
+          }
+
+          // Clear day
+          const clearDayBtn = e.target.closest('[data-clear-day]');
+          if (clearDayBtn) {
+            const idx = Number(clearDayBtn.dataset.clearDay);
+            if (!confirm(`Clear ${DAYS[idx]}'s outfit?`)) return;
+            state.week[idx] = emptyDay();
+            renderWeekTab();
+            commitState();
+            showToast(`Cleared ${DAYS[idx]}`);
+            return;
+          }
+
+          // Fit tag filter
+          const fitTagBtn = e.target.closest('[data-fit-tag]');
+          if (fitTagBtn) {
+            fitTagFilter = fitTagBtn.dataset.fitTag;
+            renderFitsTab();
+            return;
+          }
+
+          // Empty state buttons
+          if (e.target.closest('#emptyNewFitBtn')) {
+            openFitModal({ mode: 'fit' });
+            return;
+          }
+          if (e.target.closest('#emptyNewPieceBtn')) {
+            openPieceModal(null, false);
+            return;
+          }
+
+          // Saved Fits actions
+          const assignFitBtn = e.target.closest('[data-assign-fit]');
+          if (assignFitBtn) {
+            openAssignDayModal(assignFitBtn.dataset.assignFit);
+            return;
+          }
+          const editFitBtn = e.target.closest('[data-edit-fit]');
+          if (editFitBtn) {
+            openFitModal({ mode: 'fit', fitId: editFitBtn.dataset.editFit });
+            return;
+          }
+          const delFitBtn = e.target.closest('[data-delete-fit]');
+          if (delFitBtn) {
+            if (!confirm('Delete this saved fit?')) return;
+            const id = delFitBtn.dataset.deleteFit;
+            state.fits = state.fits.filter(f => f.id !== id);
+            renderAll();
+            commitState();
+            showToast('Fit deleted');
+            return;
+          }
+
+          // Saved Pieces category filter
+          const pieceCatBtn = e.target.closest('[data-piece-cat]');
+          if (pieceCatBtn) {
+            pieceCatFilter = pieceCatBtn.dataset.pieceCat;
+            renderPiecesTab();
+            return;
+          }
+
+          // Saved Pieces actions
+          const addPieceToFitBtn = e.target.closest('[data-add-piece-to-fit]');
+          if (addPieceToFitBtn) {
+            openAddToFitModal(addPieceToFitBtn.dataset.addPieceToFit);
+            return;
+          }
+          const editPieceBtn = e.target.closest('[data-edit-piece]');
+          if (editPieceBtn) {
+            openPieceModal(editPieceBtn.dataset.editPiece, false);
+            return;
+          }
+          const delPieceBtn = e.target.closest('[data-delete-piece]');
+          if (delPieceBtn) {
+            const id = delPieceBtn.dataset.deletePiece;
+            if (!confirm('Delete this piece from your wardrobe? It will also be removed from linked fits.')) return;
+            state.pieces = state.pieces.filter(p => p.id !== id);
+            state.fits.forEach(f => { f.pieceIds = f.pieceIds.filter(pid => pid !== id); });
+            for (let i = 0; i < 7; i++) {
+              state.week[i].pieceIds = state.week[i].pieceIds.filter(pid => pid !== id);
+            }
+            renderAll();
+            commitState();
+            showToast('Piece deleted');
+            return;
+          }
+
+          // Fit modal piece picker category & item toggle
+          const pickerCatBtn = e.target.closest('[data-picker-cat]');
+          if (pickerCatBtn) {
+            fitPickerCat = pickerCatBtn.dataset.pickerCat;
+            renderFitPiecePicker();
+            return;
+          }
+          const togglePickerPiece = e.target.closest('[data-toggle-picker-piece]');
+          if (togglePickerPiece) {
+            const pid = togglePickerPiece.dataset.togglePickerPiece;
+            if (fitDraftPieceIds.includes(pid)) {
+              fitDraftPieceIds = fitDraftPieceIds.filter(id => id !== pid);
+            } else {
+              fitDraftPieceIds.push(pid);
+            }
+            renderFitPiecePicker();
+            return;
+          }
+
+          // Fit modal tag toggle
+          const toggleFitTag = e.target.closest('[data-toggle-fit-tag]');
+          if (toggleFitTag) {
+            const tag = toggleFitTag.dataset.toggleFitTag;
+            if (fitDraftTags.includes(tag)) {
+              fitDraftTags = fitDraftTags.filter(t => t !== tag);
+            } else {
+              fitDraftTags.push(tag);
+            }
+            renderFitTagPicker();
+            return;
+          }
+
+          // Assign day row
+          const assignRow = e.target.closest('[data-assign-to-day]');
+          if (assignRow && assigningFitId) {
+            assignFitToDay(assigningFitId, Number(assignRow.dataset.assignToDay));
+            renderAssignDayList();
+            return;
+          }
+
+          // Add/remove piece in fit row
+          const toggleInFit = e.target.closest('[data-toggle-piece-in-fit]');
+          if (toggleInFit && addingPieceId) {
+            const fit = state.fits.find(f => f.id === toggleInFit.dataset.togglePieceInFit);
+            if (!fit) return;
+            if (fit.pieceIds.includes(addingPieceId)) {
+              fit.pieceIds = fit.pieceIds.filter(id => id !== addingPieceId);
+              showToast(`Removed from "${fit.name}"`);
+            } else {
+              fit.pieceIds.push(addingPieceId);
+              showToast(`Added to "${fit.name}" ✓`);
+            }
+            renderAll();
+            renderAddToFitList();
+            commitState();
+            return;
+          }
+        });
+
+        // Flush save if user switches away from the app on iPhone
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') {
+            saveToStorage(state);
+          }
+        });
+      }
+
+      /* ---------------- INIT ---------------- */
+      async function init() {
+        injectAppleTouchIcon();
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+        state = await loadFromStorage();
+        wireEvents();
+        renderAll();
+        // Ensure initial state is persisted cleanly on first launch
+        await saveToStorage(state);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
