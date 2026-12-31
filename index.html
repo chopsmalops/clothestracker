@@ -2979,5 +2979,1023 @@
       init();
     })();
   </script>
+  Paste this single append-only block right before the closing </body> tag at the very bottom of your existing index.html. You do not need to change or delete any of your existing code.
+What this adds & fixes
+ * New Categories tab (4th tab in the bottom bar): Organises your 5 clothing genres into clean subsections (4 specific types + Other per genre), shows piece counts and photo thumbnails for each subsection, and lets you tap into any subsection to view, add, zoom, edit, move, or add pieces straight into Saved Fits.
+   * Top: T-Shirts, Long Sleeves, Shirts & Polos, Knitwear & Jumpers, Other
+   * Bottom: Jeans, Cargos & Trousers, Joggers & Trackies, Shorts, Other
+   * Shoes: Trainers, Boots, Smart Shoes, Slides & Casual, Other
+   * Layers: Jackets, Hoodies, Coats & Puffers, Zip-Ups & Fleeces, Other
+   * Accessories: Hats & Beanies, Bags, Jewellery & Watches, Belts & Scarves, Other
+ * Subsection picker & filters: Adds a matching Subsection selector inside the Add/Edit Piece modal, displays Genre • Subsection badges on your Saved Pieces cards, and shows subsection filter chips whenever you filter Saved Pieces by a genre.
+ * Permanent storage: Stores all subsection assignments permanently alongside your existing data (in IndexedDB + localStorage backup) so they never get wiped when the app reloads or saves, and automatically guesses smart defaults for pieces you already created.
+ * Bug fixes patched in:
+   * Fixes #pieceModal opening behind #fitModal when tapping + Add New Piece to Wardrobe while building a fit (z-index bug in the original file).
+   * Fixes iPhone 14 card action buttons wrapping onto two lines inside the 2-column grid.
+   * Fixes iOS Safari background rubber-band scrolling behind open modals and normalises iOS search input styling.
+   * Updates the bottom navigation bar cleanly for 4 tabs and adds Escape key modal closing.
+<!-- ============================================================
+     FITWEEK APPEND-ONLY UPGRADE (Categories, Subsections & Fixes)
+     Paste directly before </body>
+     ============================================================ -->
+<style id="fitweek-upgrade-styles">
+  /* ---- Bug Fixes for Pre-Existing Code ---- */
+
+  /* Fix: Piece modal previously opened behind Fit modal due to DOM order & same z-index */
+  #pieceModal {
+    z-index: 120;
+  }
+
+  /* Fix: Fit 4 navigation tabs cleanly on iPhone 14 */
+  .bottom-nav {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .nav-btn {
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+
+  /* Fix: Prevent iOS Safari background scroll bleed inside modals */
+  .modal-body {
+    overscroll-behavior: contain;
+  }
+
+  /* Fix: Keep 3 piece-card action buttons on one clean line on 390px screens */
+  .piece-actions .btn {
+    white-space: nowrap;
+    min-width: 0;
+    padding: 7px 4px;
+  }
+
+  /* Fix: Normalise iOS Safari search field & select appearance */
+  .search-input {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* ---- New Categories Page & Subsection UI ---- */
+  .cat-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .cat-header-bar h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .cat-genre-stack {
+    display: grid;
+    gap: 14px;
+  }
+
+  .cat-genre-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .cat-genre-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .cat-genre-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .cat-genre-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+
+  .cat-sub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .cat-sub-tile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font-family: inherit;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+    min-width: 0;
+  }
+
+  .cat-sub-tile:active {
+    transform: scale(0.97);
+  }
+
+  .cat-sub-tile.has-items {
+    border-color: rgba(108, 140, 255, 0.32);
+  }
+
+  .cat-sub-thumb {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    object-fit: cover;
+    background: var(--surface-3);
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+  }
+
+  .cat-sub-meta {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .cat-sub-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    word-break: break-word;
+  }
+
+  .cat-sub-count {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .cat-sub-tile.has-items .cat-sub-count {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Subsection Detail View */
+  .cat-detail-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .cat-detail-heading {
+    margin: 0 0 10px;
+    font-size: 19px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .cat-detail-heading .cat-crumb {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .cat-quick-move {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 8px;
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    margin-top: 2px;
+  }
+
+  #pieceSubcategoryFilters {
+    margin-top: -4px;
+    margin-bottom: 10px;
+  }
+
+  #pieceSubcategoryFilters .chip {
+    padding: 5px 11px;
+    font-size: 11.5px;
+  }
+</style>
+
+<script id="fitweek-upgrade-script">
+(() => {
+  'use strict';
+
+  /* ---------------- SUBSECTION DEFINITIONS ---------------- */
+  const GENRES = ['Top', 'Bottom', 'Shoes', 'Layers', 'Accessories'];
+  const GENRE_EMOJI = {
+    Top: '👕',
+    Bottom: '👖',
+    Shoes: '👟',
+    Layers: '🧥',
+    Accessories: '🧢'
+  };
+
+  const SUBCATEGORIES = {
+    Top: ['T-Shirts', 'Long Sleeves', 'Shirts & Polos', 'Knitwear & Jumpers', 'Other'],
+    Bottom: ['Jeans', 'Cargos & Trousers', 'Joggers & Trackies', 'Shorts', 'Other'],
+    Shoes: ['Trainers', 'Boots', 'Smart Shoes', 'Slides & Casual', 'Other'],
+    Layers: ['Jackets', 'Hoodies', 'Coats & Puffers', 'Zip-Ups & Fleeces', 'Other'],
+    Accessories: ['Hats & Beanies', 'Bags', 'Jewellery & Watches', 'Belts & Scarves', 'Other']
+  };
+
+  const SUB_EMOJI = {
+    'T-Shirts': '👕',
+    'Long Sleeves': '👚',
+    'Shirts & Polos': '👔',
+    'Knitwear & Jumpers': '🧶',
+    'Jeans': '👖',
+    'Cargos & Trousers': '🩳',
+    'Joggers & Trackies': '🏃',
+    'Shorts': '🩳',
+    'Trainers': '👟',
+    'Boots': '🥾',
+    'Smart Shoes': '👞',
+    'Slides & Casual': '🩴',
+    'Jackets': '🧥',
+    'Hoodies': '🧥',
+    'Coats & Puffers': '🧣',
+    'Zip-Ups & Fleeces': '🧥',
+    'Hats & Beanies': '🧢',
+    'Bags': '🎒',
+    'Jewellery & Watches': '⌚',
+    'Belts & Scarves': '🧣',
+    'Other': '🏷️'
+  };
+
+  /* ---------------- STORAGE CONSTANTS ---------------- */
+  const MAIN_DB_NAME = 'FitWeekPermanentDB';
+  const MAIN_DB_STORE = 'appState';
+  const MAIN_DB_KEY = 'fitweek_v2';
+  const MAIN_LS_FALLBACK = 'fitweek_v2_fallback';
+
+  const META_DB_NAME = 'FitWeekMetaDB';
+  const META_DB_STORE = 'meta';
+  const META_DB_KEY = 'subcategories_v1';
+  const META_LS_KEY = 'fitweek_subcategories_v1';
+
+  /* ---------------- LOCAL STATE ---------------- */
+  let mainState = { pieces: [], fits: [] };
+  let subMap = {}; // { [pieceId]: 'Hoodies' }
+
+  // Categories tab navigation state
+  let catGenreFilter = 'All';
+  let detailGenre = null;
+  let detailSub = null;
+
+  // Saved Pieces tab subsection filter state
+  let lastPiecesTabCat = 'All';
+  let piecesTabSubFilter = 'All';
+
+  // Piece modal sync tracking
+  let activeEditingPieceId = null;
+  let prefillNewPiece = null; // { cat, sub }
+  let pendingPieceSave = null; // { editId, cat, sub, name, prevIds }
+
+  /* ---------------- HELPERS ---------------- */
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  let localToastTimer = null;
+  function notify(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(localToastTimer);
+    localToastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function inferSubcategory(piece) {
+    const cat = GENRES.includes(piece.category) ? piece.category : 'Top';
+    const text = `${piece.name || ''} ${piece.notes || ''}`;
+
+    if (cat === 'Top') {
+      if (/\b(t-?shirt|tee|graphic)\b/i.test(text)) return 'T-Shirts';
+      if (/long\s*sleeve|thermal|henley/i.test(text)) return 'Long Sleeves';
+      if (/\b(shirt|polo|button|oxford|flannel)\b/i.test(text)) return 'Shirts & Polos';
+      if (/jumper|sweater|knit|crewneck|cardigan|sweatshirt|hoodie/i.test(text)) return 'Knitwear & Jumpers';
+      return 'Other';
+    }
+    if (cat === 'Bottom') {
+      if (/jean|denim/i.test(text)) return 'Jeans';
+      if (/cargo|trouser|chino|pant|slack|carpenter/i.test(text)) return 'Cargos & Trousers';
+      if (/jogger|track|sweatpant|fleece/i.test(text)) return 'Joggers & Trackies';
+      if (/short|jort/i.test(text)) return 'Shorts';
+      return 'Other';
+    }
+    if (cat === 'Shoes') {
+      if (/trainer|sneaker|air\s*force|jordan|dunk|nike|adidas|new\s*balance|vans|converse|running/i.test(text)) return 'Trainers';
+      if (/boot|timberland|chelsea|martens/i.test(text)) return 'Boots';
+      if (/loafer|derby|oxford|brogue|smart|dress/i.test(text)) return 'Smart Shoes';
+      if (/slide|croc|sandal|slip|mule|clog/i.test(text)) return 'Slides & Casual';
+      return 'Other';
+    }
+    if (cat === 'Layers') {
+      if (/hoodie/i.test(text)) return 'Hoodies';
+      if (/coat|puffer|parka|trench|overcoat|gilet|vest/i.test(text)) return 'Coats & Puffers';
+      if (/zip|fleece|quarter|track\s*top|shacket/i.test(text)) return 'Zip-Ups & Fleeces';
+      if (/jacket|denim|bomber|leather|varsity|windbreaker|harrington/i.test(text)) return 'Jackets';
+      return 'Other';
+    }
+    if (cat === 'Accessories') {
+      if (/hat|cap|beanie|bucket|balaclava/i.test(text)) return 'Hats & Beanies';
+      if (/bag|backpack|tote|crossbody|messenger|duffle|pouch/i.test(text)) return 'Bags';
+      if (/chain|ring|watch|bracelet|necklace|earring|pendant|jewel/i.test(text)) return 'Jewellery & Watches';
+      if (/belt|scarf|glove|sunglass|glass/i.test(text)) return 'Belts & Scarves';
+      return 'Other';
+    }
+    return 'Other';
+  }
+
+  function getPieceSubcategory(piece) {
+    if (!piece) return 'Other';
+    const validList = SUBCATEGORIES[piece.category] || ['Other'];
+    const saved = subMap[piece.id];
+    if (saved && validList.includes(saved)) return saved;
+    return inferSubcategory(piece);
+  }
+
+  /* ---------------- DATABASE HELPERS ---------------- */
+  function openNamedDB(name, store) {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) {
+        reject(new Error('IndexedDB unavailable'));
+        return;
+      }
+      const req = indexedDB.open(name, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(store)) {
+          db.createObjectStore(store);
+        }
+      };
+      req.onsuccess = (e) => resolve(e.target.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function readMainState() {
+    try {
+      const db = await openNamedDB(MAIN_DB_NAME, MAIN_DB_STORE);
+      const data = await new Promise((resolve, reject) => {
+        const tx = db.transaction(MAIN_DB_STORE, 'readonly');
+        const req = tx.objectStore(MAIN_DB_STORE).get(MAIN_DB_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+      db.close();
+      if (data && Array.isArray(data.pieces)) return data;
+    } catch (_) {}
+
+    try {
+      const raw = localStorage.getItem(MAIN_LS_FALLBACK);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.pieces)) return parsed;
+      }
+    } catch (_) {}
+
+    return null;
+  }
+
+  async function loadSubMap() {
+    let loaded = null;
+    try {
+      const db = await openNamedDB(META_DB_NAME, META_DB_STORE);
+      loaded = await new Promise((resolve, reject) => {
+        const tx = db.transaction(META_DB_STORE, 'readonly');
+        const req = tx.objectStore(META_DB_STORE).get(META_DB_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+      db.close();
+    } catch (_) {}
+
+    if (!loaded) {
+      try {
+        const raw = localStorage.getItem(META_LS_KEY);
+        if (raw) loaded = JSON.parse(raw);
+      } catch (_) {}
+    }
+
+    subMap = (loaded && typeof loaded === 'object') ? loaded : {};
+  }
+
+  async function saveSubMap() {
+    const copy = { ...subMap };
+    try {
+      localStorage.setItem(META_LS_KEY, JSON.stringify(copy));
+    } catch (_) {}
+
+    try {
+      const db = await openNamedDB(META_DB_NAME, META_DB_STORE);
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(META_DB_STORE, 'readwrite');
+        tx.objectStore(META_DB_STORE).put(copy, META_DB_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    } catch (_) {}
+  }
+
+  /* ---------------- INJECT NEW DOM ELEMENTS ---------------- */
+  function injectUI() {
+    // 1. Add Categories Tab Section to <main>
+    const mainEl = document.querySelector('main');
+    if (mainEl && !document.getElementById('tab-categories')) {
+      const sec = document.createElement('section');
+      sec.id = 'tab-categories';
+      sec.className = 'tab-view';
+      sec.innerHTML = `<div id="categoriesContainer"></div>`;
+      mainEl.appendChild(sec);
+    }
+
+    // 2. Add Categories Nav Button to .bottom-nav
+    const navEl = document.querySelector('.bottom-nav');
+    if (navEl && !navEl.querySelector('[data-tab="categories"]')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nav-btn';
+      btn.dataset.tab = 'categories';
+      btn.innerHTML = `<span class="nav-icon">🗂️</span><span>Categories</span>`;
+      navEl.appendChild(btn);
+    }
+
+    // 3. Add Subsection Select Field inside #pieceModal right after Category field
+    const catSelect = document.getElementById('pieceCategoryInput');
+    if (catSelect && !document.getElementById('pieceSubcategoryInput')) {
+      const catField = catSelect.closest('.field');
+      if (catField) {
+        const subField = document.createElement('div');
+        subField.className = 'field';
+        subField.id = 'pieceSubcategoryField';
+        subField.innerHTML = `
+          <label for="pieceSubcategoryInput">Subsection</label>
+          <select class="select" id="pieceSubcategoryInput"></select>
+        `;
+        catField.insertAdjacentElement('afterend', subField);
+      }
+    }
+
+    // 4. Add Subsection Filter Bar inside Saved Pieces tab
+    const pieceCatFilters = document.getElementById('pieceCategoryFilters');
+    if (pieceCatFilters && !document.getElementById('pieceSubcategoryFilters')) {
+      const subBar = document.createElement('div');
+      subBar.id = 'pieceSubcategoryFilters';
+      subBar.className = 'chips-scroll';
+      subBar.style.display = 'none';
+      pieceCatFilters.insertAdjacentElement('afterend', subBar);
+    }
+  }
+
+  /* ---------------- PIECE MODAL SUBCATEGORY SELECT ---------------- */
+  function populateModalSubSelect(category, preferredSub = null) {
+    const subSelect = document.getElementById('pieceSubcategoryInput');
+    if (!subSelect) return;
+    const options = SUBCATEGORIES[category] || ['Other'];
+    subSelect.innerHTML = options
+      .map(sub => `<option value="${esc(sub)}">${esc(sub)}</option>`)
+      .join('');
+    if (preferredSub && options.includes(preferredSub)) {
+      subSelect.value = preferredSub;
+    } else {
+      subSelect.value = options[0];
+    }
+  }
+
+  /* ---------------- SAVED PIECES TAB ENHANCEMENT ---------------- */
+  let piecesGridObserver = null;
+
+  function renderPiecesTabSubFilters(activeCat) {
+    const bar = document.getElementById('pieceSubcategoryFilters');
+    if (!bar) return;
+
+    if (!activeCat || activeCat === 'All' || !SUBCATEGORIES[activeCat]) {
+      bar.style.display = 'none';
+      bar.innerHTML = '';
+      return;
+    }
+
+    const opts = ['All', ...SUBCATEGORIES[activeCat]];
+    bar.style.display = 'flex';
+    bar.innerHTML = opts.map(sub => `
+      <button type="button" class="chip ${piecesTabSubFilter === sub ? 'active' : ''}" data-pieces-sub-filter="${esc(sub)}">
+        ${esc(sub)}
+      </button>
+    `).join('');
+  }
+
+  function enhancePiecesGrid() {
+    const grid = document.getElementById('piecesGrid');
+    if (!grid) return;
+
+    if (piecesGridObserver) piecesGridObserver.disconnect();
+
+    try {
+      const activeCatChip = document.querySelector('#pieceCategoryFilters .chip.active');
+      const activeCat = activeCatChip ? activeCatChip.dataset.pieceCat : 'All';
+
+      if (activeCat !== lastPiecesTabCat) {
+        lastPiecesTabCat = activeCat;
+        piecesTabSubFilter = 'All';
+      }
+      renderPiecesTabSubFilters(activeCat);
+
+      // Remove any previous subsection empty banner
+      const oldEmpty = grid.querySelector('#subFilterEmptyBanner');
+      if (oldEmpty) oldEmpty.remove();
+
+      const piecesById = new Map((mainState.pieces || []).map(p => [p.id, p]));
+      const cards = grid.querySelectorAll('.piece-card');
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const editBtn = card.querySelector('[data-edit-piece]');
+        if (!editBtn) return;
+        const pid = editBtn.dataset.editPiece;
+        const piece = piecesById.get(pid);
+        if (!piece) return;
+
+        const sub = getPieceSubcategory(piece);
+        const badge = card.querySelector('.piece-badge');
+        if (badge) {
+          badge.textContent = `${piece.category} • ${sub}`;
+        }
+
+        const showCard = (activeCat === 'All' || piecesTabSubFilter === 'All' || sub === piecesTabSubFilter);
+        card.style.display = showCard ? '' : 'none';
+        if (showCard) visibleCount++;
+      });
+
+      if (cards.length > 0 && visibleCount === 0 && piecesTabSubFilter !== 'All') {
+        const emptyDiv = document.createElement('div');
+        emptyDiv.id = 'subFilterEmptyBanner';
+        emptyDiv.className = 'empty-state';
+        emptyDiv.style.gridColumn = '1 / -1';
+        emptyDiv.innerHTML = `
+          <div class="emoji">${SUB_EMOJI[piecesTabSubFilter] || '🏷️'}</div>
+          <h3>No ${esc(piecesTabSubFilter)} yet</h3>
+          <p>Add a piece to ${esc(activeCat)} → ${esc(piecesTabSubFilter)} or switch filters.</p>
+          <button type="button" class="btn btn-primary btn-sm" data-cat-add-cat="${esc(activeCat)}" data-cat-add-sub="${esc(piecesTabSubFilter)}">+ Add ${esc(piecesTabSubFilter)}</button>
+        `;
+        grid.appendChild(emptyDiv);
+      }
+    } finally {
+      if (piecesGridObserver) {
+        piecesGridObserver.observe(grid, { childList: true });
+      }
+    }
+  }
+
+  /* ---------------- RENDER CATEGORIES TAB ---------------- */
+  function renderCategoriesTab() {
+    const container = document.getElementById('categoriesContainer');
+    if (!container) return;
+
+    const pieces = mainState.pieces || [];
+    const fits = mainState.fits || [];
+
+    // DETAIL VIEW: Inside a specific Genre -> Subsection
+    if (detailGenre && detailSub) {
+      const subs = SUBCATEGORIES[detailGenre] || ['Other'];
+      const matchingPieces = pieces.filter(
+        p => p.category === detailGenre && getPieceSubcategory(p) === detailSub
+      );
+
+      container.innerHTML = `
+        <div class="cat-detail-nav">
+          <button type="button" class="btn btn-secondary btn-sm" id="catBackBtn">← Categories</button>
+          <button type="button" class="btn btn-primary btn-sm" data-cat-add-cat="${esc(detailGenre)}" data-cat-add-sub="${esc(detailSub)}">
+            + Add to ${esc(detailSub)}
+          </button>
+        </div>
+
+        <h2 class="cat-detail-heading">
+          <span>${GENRE_EMOJI[detailGenre] || '👕'}</span>
+          <span class="cat-crumb">${esc(detailGenre)} /</span>
+          <span>${esc(detailSub)}</span>
+        </h2>
+
+        <div class="chips-scroll">
+          ${subs.map(s => {
+            const count = pieces.filter(p => p.category === detailGenre && getPieceSubcategory(p) === s).length;
+            return `
+              <button type="button" class="chip ${s === detailSub ? 'active' : ''}" data-open-sub-genre="${esc(detailGenre)}" data-open-sub-name="${esc(s)}">
+                ${esc(s)} (${count})
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        ${matchingPieces.length ? `
+          <div class="pieces-grid">
+            ${matchingPieces.map(p => {
+              const fitCount = fits.filter(f => Array.isArray(f.pieceIds) && f.pieceIds.includes(p.id)).length;
+              const currentSub = getPieceSubcategory(p);
+              return `
+                <article class="piece-card">
+                  <div class="piece-media">
+                    ${p.photo
+                      ? `<img src="${p.photo}" data-zoom="1" alt="${esc(p.name)}" />`
+                      : `<span class="placeholder-emoji">${SUB_EMOJI[currentSub] || GENRE_EMOJI[p.category] || '👕'}</span>`
+                    }
+                    <span class="piece-badge">${esc(currentSub)}</span>
+                  </div>
+                  <div class="piece-body">
+                    <div class="piece-name">${esc(p.name)}</div>
+                    ${p.notes ? `<div class="piece-notes">${esc(p.notes)}</div>` : ''}
+                    <select class="cat-quick-move" data-quick-move-piece="${esc(p.id)}" aria-label="Change subsection">
+                      ${subs.map(opt => `<option value="${esc(opt)}" ${opt === currentSub ? 'selected' : ''}>Move: ${esc(opt)}</option>`).join('')}
+                    </select>
+                    <div class="piece-usage">Used in ${fitCount} saved fit${fitCount === 1 ? '' : 's'}</div>
+                    <div class="piece-actions">
+                      <button type="button" class="btn btn-primary" data-add-piece-to-fit="${esc(p.id)}">+ Fit</button>
+                      <button type="button" class="btn btn-secondary" data-edit-piece="${esc(p.id)}">Edit</button>
+                      <button type="button" class="btn btn-danger" style="flex:0 0 34px;" data-delete-piece="${esc(p.id)}" aria-label="Delete">🗑️</button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="empty-state">
+            <div class="emoji">${SUB_EMOJI[detailSub] || GENRE_EMOJI[detailGenre] || '👕'}</div>
+            <h3>No ${esc(detailSub)} saved yet</h3>
+            <p>Add your ${esc(detailSub.toLowerCase())} here so you can build outfits faster.</p>
+            <button type="button" class="btn btn-primary" data-cat-add-cat="${esc(detailGenre)}" data-cat-add-sub="${esc(detailSub)}">
+              + Add ${esc(detailSub)}
+            </button>
+          </div>
+        `}
+      `;
+      return;
+    }
+
+    // OVERVIEW MODE: All Genres & Their Subsections
+    const visibleGenres = catGenreFilter === 'All' ? GENRES : [catGenreFilter];
+
+    container.innerHTML = `
+      <div class="cat-header-bar">
+        <h2>Clothing Categories</h2>
+        <span class="muted">${pieces.length} piece${pieces.length === 1 ? '' : 's'} total</span>
+      </div>
+
+      <div class="chips-scroll">
+        ${['All', ...GENRES].map(g => `
+          <button type="button" class="chip ${catGenreFilter === g ? 'active' : ''}" data-cat-overview-filter="${esc(g)}">
+            ${g === 'All' ? 'All Genres' : `${GENRE_EMOJI[g]} ${g}`}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="cat-genre-stack">
+        ${visibleGenres.map(genre => {
+          const genrePieces = pieces.filter(p => p.category === genre);
+          const subs = SUBCATEGORIES[genre] || ['Other'];
+
+          return `
+            <div class="cat-genre-card">
+              <div class="cat-genre-top">
+                <h3 class="cat-genre-title">
+                  <span>${GENRE_EMOJI[genre]}</span>
+                  <span>${esc(genre)}</span>
+                </h3>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="cat-genre-count">${genrePieces.length} piece${genrePieces.length === 1 ? '' : 's'}</span>
+                  <button type="button" class="btn btn-secondary btn-sm" data-cat-add-cat="${esc(genre)}" data-cat-add-sub="${esc(subs[0])}">+ Add</button>
+                </div>
+              </div>
+
+              <div class="cat-sub-grid">
+                ${subs.map(sub => {
+                  const items = genrePieces.filter(p => getPieceSubcategory(p) === sub);
+                  const previewPhoto = items.find(p => p.photo)?.photo || '';
+                  return `
+                    <button type="button" class="cat-sub-tile ${items.length ? 'has-items' : ''}" data-open-sub-genre="${esc(genre)}" data-open-sub-name="${esc(sub)}">
+                      ${previewPhoto
+                        ? `<img class="cat-sub-thumb" src="${previewPhoto}" alt="" />`
+                        : `<div class="cat-sub-thumb">${SUB_EMOJI[sub] || GENRE_EMOJI[genre]}</div>`
+                      }
+                      <div class="cat-sub-meta">
+                        <div class="cat-sub-name">${esc(sub)}</div>
+                        <div class="cat-sub-count">${items.length} ${items.length === 1 ? 'piece' : 'pieces'}</div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  /* ---------------- SYNC ENGINE ---------------- */
+  let syncInFlight = false;
+  let syncQueued = false;
+
+  async function syncFromMainDB() {
+    if (syncInFlight) {
+      syncQueued = true;
+      return;
+    }
+    syncInFlight = true;
+
+    try {
+      const fresh = await readMainState();
+      if (fresh) {
+        mainState = fresh;
+
+        // Resolve newly created piece's subcategory assignment
+        if (pendingPieceSave) {
+          const ps = pendingPieceSave;
+          let targetId = ps.editId;
+
+          if (!targetId) {
+            const newPiece = mainState.pieces.find(p => !ps.prevIds.has(p.id))
+              || mainState.pieces.find(p => p.name === ps.name && p.category === ps.cat);
+            if (newPiece) targetId = newPiece.id;
+          }
+
+          if (targetId) {
+            subMap[targetId] = ps.sub;
+            pendingPieceSave = null;
+            await saveSubMap();
+          }
+        }
+
+        // Prune deleted piece IDs from subMap cleanly
+        const validIds = new Set(mainState.pieces.map(p => p.id));
+        let pruned = false;
+        Object.keys(subMap).forEach(id => {
+          if (!validIds.has(id)) {
+            delete subMap[id];
+            pruned = true;
+          }
+        });
+        if (pruned) await saveSubMap();
+
+        enhancePiecesGrid();
+        renderCategoriesTab();
+      }
+    } finally {
+      syncInFlight = false;
+      if (syncQueued) {
+        syncQueued = false;
+        syncFromMainDB();
+      }
+    }
+  }
+
+  /* ---------------- WIRE UP EVENTS ---------------- */
+  function wireUpgradeEvents() {
+    // 1. Ensure Categories tab button always switches tabs cleanly (even regardless of script load order)
+    const navEl = document.querySelector('.bottom-nav');
+    if (navEl) {
+      navEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.nav-btn');
+        if (!btn) return;
+        const targetTab = btn.dataset.tab;
+        if (targetTab === 'categories') {
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === 'tab-categories'));
+          window.scrollTo({ top: 0 });
+          syncFromMainDB();
+        }
+      });
+    }
+
+    // 2. Keep Subsection dropdown synced when Category changes in #pieceModal
+    const catSelect = document.getElementById('pieceCategoryInput');
+    if (catSelect) {
+      catSelect.addEventListener('change', () => {
+        populateModalSubSelect(catSelect.value);
+      });
+    }
+
+    // 3. Capture-phase listeners to track Piece modal open & save accurately
+    document.body.addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-piece]');
+      if (editBtn) {
+        activeEditingPieceId = editBtn.dataset.editPiece;
+        prefillNewPiece = null;
+        setTimeout(() => {
+          const piece = (mainState.pieces || []).find(p => p.id === activeEditingPieceId);
+          const catVal = document.getElementById('pieceCategoryInput')?.value || piece?.category || 'Top';
+          const currentSub = piece ? getPieceSubcategory(piece) : null;
+          populateModalSubSelect(catVal, currentSub);
+        }, 0);
+        return;
+      }
+
+      if (e.target.closest('#newPieceBtn, #emptyNewPieceBtn, #quickCreatePieceFromFitBtn')) {
+        activeEditingPieceId = null;
+        setTimeout(() => {
+          const catInput = document.getElementById('pieceCategoryInput');
+          if (!catInput) return;
+          if (prefillNewPiece) {
+            catInput.value = prefillNewPiece.cat;
+            populateModalSubSelect(prefillNewPiece.cat, prefillNewPiece.sub);
+            prefillNewPiece = null;
+          } else {
+            populateModalSubSelect(catInput.value);
+          }
+        }, 0);
+        return;
+      }
+    }, true);
+
+    // Capture Save Piece click before original handler closes modal
+    const savePieceBtn = document.getElementById('savePieceBtn');
+    if (savePieceBtn) {
+      savePieceBtn.addEventListener('click', () => {
+        const nameVal = (document.getElementById('pieceNameInput')?.value || '').trim();
+        if (!nameVal) return;
+
+        const catVal = document.getElementById('pieceCategoryInput')?.value || 'Top';
+        const subVal = document.getElementById('pieceSubcategoryInput')?.value || 'Other';
+
+        pendingPieceSave = {
+          editId: activeEditingPieceId,
+          cat: catVal,
+          sub: subVal,
+          name: nameVal,
+          prevIds: new Set((mainState.pieces || []).map(p => p.id))
+        };
+
+        if (activeEditingPieceId) {
+          subMap[activeEditingPieceId] = subVal;
+          saveSubMap();
+        }
+
+        // Sync right after main app writes to IndexedDB
+        setTimeout(syncFromMainDB, 260);
+      }, true);
+    }
+
+    // Also flush subMap whenever manual Save buttons are pressed
+    const manualSaveBtn = document.getElementById('manualSaveBtn');
+    if (manualSaveBtn) {
+      manualSaveBtn.addEventListener('click', () => { saveSubMap(); });
+    }
+    const settingsSaveBtn = document.getElementById('settingsSaveNowBtn');
+    if (settingsSaveBtn) {
+      settingsSaveBtn.addEventListener('click', () => { saveSubMap(); });
+    }
+
+    // 4. Delegated interactions for Categories tab & Saved Pieces subsection filters
+    document.body.addEventListener('click', (e) => {
+      // Categories overview genre filter
+      const overviewFilter = e.target.closest('[data-cat-overview-filter]');
+      if (overviewFilter) {
+        catGenreFilter = overviewFilter.dataset.catOverviewFilter;
+        renderCategoriesTab();
+        return;
+      }
+
+      // Open a subsection detail view
+      const openSub = e.target.closest('[data-open-sub-genre]');
+      if (openSub) {
+        detailGenre = openSub.dataset.openSubGenre;
+        detailSub = openSub.dataset.openSubName;
+        renderCategoriesTab();
+        window.scrollTo({ top: 0 });
+        return;
+      }
+
+      // Back to Categories overview
+      if (e.target.closest('#catBackBtn')) {
+        detailGenre = null;
+        detailSub = null;
+        renderCategoriesTab();
+        return;
+      }
+
+      // "+ Add to [Subsection]" shortcut button
+      const addShortcut = e.target.closest('[data-cat-add-cat]');
+      if (addShortcut) {
+        prefillNewPiece = {
+          cat: addShortcut.dataset.catAddCat,
+          sub: addShortcut.dataset.catAddSub
+        };
+        const newPieceBtn = document.getElementById('newPieceBtn');
+        if (newPieceBtn) newPieceBtn.click();
+        return;
+      }
+
+      // Saved Pieces tab subsection filter chips
+      const subFilterChip = e.target.closest('[data-pieces-sub-filter]');
+      if (subFilterChip) {
+        piecesTabSubFilter = subFilterChip.dataset.piecesSubFilter;
+        enhancePiecesGrid();
+        return;
+      }
+    });
+
+    // Quick-move dropdown inside Categories detail cards
+    document.body.addEventListener('change', async (e) => {
+      const mover = e.target.closest('[data-quick-move-piece]');
+      if (!mover) return;
+      const pid = mover.dataset.quickMovePiece;
+      const newSub = mover.value;
+      subMap[pid] = newSub;
+      await saveSubMap();
+      enhancePiecesGrid();
+      renderCategoriesTab();
+      notify(`Moved to ${newSub} ✓`);
+    });
+
+    // 5. Fix: Support Escape key to close topmost open modal or lightbox
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const lb = document.getElementById('photoLightbox');
+      if (lb && lb.classList.contains('open')) {
+        lb.classList.remove('open');
+        return;
+      }
+      const openModals = Array.from(document.querySelectorAll('.modal-backdrop.open'));
+      if (openModals.length) {
+        // Close highest z-index / last open modal
+        const topModal = openModals.find(m => m.id === 'pieceModal') || openModals[openModals.length - 1];
+        topModal.classList.remove('open');
+        if (document.querySelectorAll('.modal-backdrop.open').length === 0) {
+          document.body.classList.remove('modal-open');
+        }
+      }
+    });
+
+    // 6. Observe main app saves & renders so Categories & badges always stay in sync
+    const saveStatus = document.getElementById('saveStatusText');
+    if (saveStatus) {
+      const statusObs = new MutationObserver(() => {
+        if (saveStatus.textContent.includes('Saved')) {
+          syncFromMainDB();
+        }
+      });
+      statusObs.observe(saveStatus, { childList: true, characterData: true, subtree: true });
+    }
+
+    const piecesGrid = document.getElementById('piecesGrid');
+    if (piecesGrid) {
+      piecesGridObserver = new MutationObserver(() => {
+        enhancePiecesGrid();
+        // Also ensure DB sync if pieces were updated
+        setTimeout(syncFromMainDB, 220);
+      });
+      piecesGridObserver.observe(piecesGrid, { childList: true });
+    }
+  }
+
+  /* ---------------- BOOT ---------------- */
+  injectUI();
+  wireUpgradeEvents();
+
+  loadSubMap().then(() => {
+    syncFromMainDB();
+    // Retry briefly on first-ever launch while initial starter data commits
+    setTimeout(syncFromMainDB, 250);
+    setTimeout(syncFromMainDB, 750);
+  });
+})();
+</script>
+
 </body>
 </html>
