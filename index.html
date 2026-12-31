@@ -3996,6 +3996,169 @@ What this adds & fixes
   });
 })();
 </script>
+<!-- FITWEEK CLEANUP & BUGFIX PATCH (Append to bottom of index.html) -->
+<style id="fitweek-bugfix-styles">
+  html, body {
+    overflow-x: hidden;
+  }
 
+  main {
+    padding-bottom: calc(104px + var(--safe-bottom));
+  }
+
+  button, input, select, textarea,
+  .day-pill, .overview-item, .check-row, .cat-sub-tile, .mini-piece-card {
+    touch-action: manipulation;
+  }
+
+  #pieceModal {
+    z-index: 120 !important;
+  }
+
+  #photoLightbox {
+    z-index: 220 !important;
+    cursor: zoom-out;
+  }
+
+  .modal-sheet {
+    max-height: 90vh;
+    max-height: 90dvh;
+  }
+
+  .modal-body {
+    overscroll-behavior: contain;
+  }
+
+  .day-top-row > div,
+  .overview-meta,
+  .fit-card-body {
+    min-width: 0;
+  }
+
+  .day-title,
+  .fit-card-title,
+  .piece-name {
+    overflow-wrap: anywhere;
+  }
+
+  .piece-badge {
+    max-width: calc(100% - 16px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .piece-actions .btn {
+    min-width: 0;
+    white-space: nowrap;
+    padding: 7px 4px;
+  }
+</style>
+
+<script id="fitweek-bugfix-script">
+(() => {
+  'use strict';
+
+  const ALLOWED_BODY_TAGS = new Set(['HEADER', 'MAIN', 'NAV', 'STYLE', 'SCRIPT', 'LINK']);
+  const ALLOWED_BODY_CLASSES = ['modal-backdrop', 'lightbox', 'toast'];
+  const STRAY_TEXT_PATTERN = /(Paste this single append-only block|What this adds & fixes|\x60{3})/i;
+
+  function cleanStrayContent() {
+    const body = document.body;
+    if (!body) return;
+
+    // 1. Remove stray text nodes and unexpected elements directly inside <body>
+    Array.from(body.childNodes).forEach(node => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (node.nodeValue && node.nodeValue.trim().length > 0) {
+          node.remove();
+        }
+        return;
+      }
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const isAllowedTag = ALLOWED_BODY_TAGS.has(node.tagName);
+        const isAllowedClass = ALLOWED_BODY_CLASSES.some(cls => node.classList.contains(cls));
+        if (!isAllowedTag && !isAllowedClass) {
+          node.remove();
+        }
+      }
+    });
+
+    // 2. Remove stray text nodes or unexpected elements directly inside <main>
+    const main = document.querySelector('main');
+    if (main) {
+      Array.from(main.childNodes).forEach(node => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          if (node.nodeValue && node.nodeValue.trim().length > 0) {
+            node.remove();
+          }
+          return;
+        }
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          const isValid = node.classList.contains('tab-view') || node.tagName === 'STYLE' || node.tagName === 'SCRIPT';
+          if (!isValid) {
+            node.remove();
+          }
+        }
+      });
+    }
+
+    // 3. Remove any leftover pasted instruction text inside other elements
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    const toRemove = [];
+    let current;
+    while ((current = walker.nextNode())) {
+      const parentTag = current.parentElement ? current.parentElement.tagName : '';
+      if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'TEXTAREA') continue;
+      if (STRAY_TEXT_PATTERN.test(current.nodeValue || '')) {
+        toRemove.push(current);
+      }
+    }
+    toRemove.forEach(node => node.remove());
+  }
+
+  function syncModalScrollLock() {
+    const anyOpen = document.querySelectorAll('.modal-backdrop.open').length > 0;
+    document.body.classList.toggle('modal-open', anyOpen);
+  }
+
+  function initFixes() {
+    cleanStrayContent();
+    syncModalScrollLock();
+
+    // Ensure all 4 bottom-nav tabs switch cleanly
+    const nav = document.querySelector('.bottom-nav');
+    if (nav && !nav.dataset.bugfixNavBound) {
+      nav.dataset.bugfixNavBound = '1';
+      nav.addEventListener('click', (e) => {
+        const btn = e.target.closest('.nav-btn');
+        if (!btn || !btn.dataset.tab) return;
+        const targetId = `tab-${btn.dataset.tab}`;
+        const targetSection = document.getElementById(targetId);
+        if (!targetSection) return;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === targetId));
+      });
+    }
+
+    // Keep body scroll lock synced whenever modals open or close
+    document.querySelectorAll('.modal-backdrop').forEach(modal => {
+      if (modal.dataset.bugfixModalObserved) return;
+      modal.dataset.bugfixModalObserved = '1';
+      new MutationObserver(syncModalScrollLock).observe(modal, {
+        attributes: true,
+        attributeFilter: ['class']
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFixes);
+  } else {
+    initFixes();
+  }
+  window.addEventListener('load', cleanStrayContent);
+})();
+</script>
 </body>
 </html>
